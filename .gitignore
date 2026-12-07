@@ -25,6 +25,7 @@ TestResults/
 *.DotSettings.user
 
 ## NuGet
+nupkgs/
 *.nupkg
 *.snupkg
 .nuget/

@@ -135,9 +135,42 @@ SmartOpen.SharpKit/
 │
 ├── docs/                                # 详细使用文档 (Wiki)
 ├── samples/                             # 示例项目代码
+├── .github/workflows/publish.yml        # NuGet 发布工作流
 ├── .gitignore                           # 忽略 bin/obj/.vs
 ├── LICENSE                              # MIT License
 └── README.md                            # 本文件
+```
+
+---
+
+## 🚀 发布流程 (Publishing)
+
+包 ID `SmartOpen.SharpKit` 发布至 [NuGet.org](https://www.nuget.org/packages/SmartOpen.SharpKit)。采用 **Trusted Publishing（OIDC）**，仓库中不需要保存长期 API Key。
+
+1. 按语义化版本更新 `src/SmartOpen.SharpKit/SmartOpen.SharpKit.csproj` 中的 `<Version>`（首次发布为 `1.0.0`）。
+2. 本地验证：
+   ```bash
+   dotnet test SmartOpen.SharpKit.sln -c Release
+   dotnet pack src/SmartOpen.SharpKit/SmartOpen.SharpKit.csproj -c Release -o ./nupkgs
+   ```
+3. 打 Tag 并推送，触发 `.github/workflows/publish.yml`：
+   ```bash
+   git tag v1.0.0
+   git push origin v1.0.0
+   ```
+   工作流会先校验 Tag 与 csproj 版本一致，再跑测试、打包，通过 `NuGet/login@v1` 用 OIDC 换取临时 Key 推送（带 `--skip-duplicate`）。
+
+**前置配置（缺一不可）：**
+
+- NuGet.org → Trusted Publishing 策略必须与工作流完全匹配：Repository Owner `smart-open`、Repository `SmartOpen.SharpKit`、Workflow File `publish.yml`、Environment `production`。
+- GitHub 仓库 → Settings → Secrets and variables → Actions → 添加 `NUGET_USER`，值为 NuGet.org 用户名（不是邮箱）。
+
+如需手动推送，可用具备 `Push` scope、Glob 为 `SmartOpen.*` 的 API Key：
+
+```bash
+dotnet nuget push ./nupkgs/SmartOpen.SharpKit.1.0.0.nupkg \
+  --api-key <你的API密钥> \
+  --source https://api.nuget.org/v3/index.json
 ```
 
 ---
