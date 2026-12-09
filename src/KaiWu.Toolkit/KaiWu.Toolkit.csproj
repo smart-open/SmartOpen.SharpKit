@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- .NET Framework 4.8（本身仅 Windows 可运行），C# 8.0；WinForms 代码经 WINDOWS 编译符号启用 -->
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>KaiWu.Toolkit</RootNamespace>
+    <AssemblyName>KaiWu.Toolkit</AssemblyName>
+    <PackageId>KaiWu.Toolkit</PackageId>
+    <Version>0.0.1</Version>
+    <Authors>smart-open</Authors>
+    <Description>开物工具集：轻量、开箱即用的 C# 开发者工具箱（EventBus、扩展方法、PLC 辅助等）。</Description>
+    <PackageTags>csharp;utils;eventbus;plc;helpers;kaiwu;toolkit</PackageTags>
+    <PackageProjectUrl>https://github.com/smart-open/KaiWu.Toolkit</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/smart-open/KaiWu.Toolkit</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryBranch>main</RepositoryBranch>
+    <DefineConstants>$(DefineConstants);WINDOWS</DefineConstants>
+    <!-- net48 缺少自动绑定重定向场景下的生成，统一开启 -->
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects> <!-- 与 Directory.Build.props 重复设置，保留此处便于独立引用 csproj 的场景 -->
+    <!-- EnableWindowsTargeting 预留 Linux 交叉构建能力；当前 CI 在 windows-latest 原生构建 -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- net48 补齐 BCL 缺口（均为 netstandard2.0 兼容包） -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="8.0.0" />
+    <PackageReference Include="System.Threading.Channels" Version="8.0.0" />
+    <PackageReference Include="System.Threading.Tasks.Extensions" Version="4.5.4" />
+    <PackageReference Include="System.Memory" Version="4.5.5" />
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+    <!-- Excel 导入导出（支持 .xls Excel 97-2003 与 .xlsx）；国密算法 SM2/SM3/SM4 —— 两者均支持 net48 -->
+    <PackageReference Include="NPOI" Version="2.7.2" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.5.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>

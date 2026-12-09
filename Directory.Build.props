@@ -1,0 +1,16 @@
+<Project>
+  <!-- 全解决方案公共构建配置；各 csproj 可覆盖 -->
+  <PropertyGroup>
+    <!-- 目标平台 .NET Framework 4.8，语言版本锁定 C# 8.0（Framework 官方支持上限）；
+         注意：C# 8 下 implicit/global using 不可用，各文件须显式 using -->
+    <LangVersion>8.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- net48 场景统一开启自动绑定重定向（NPOI/BouncyCastle 传递依赖版本冲突） -->
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    单元测试工程（net48，与主库目标一致）。
+    DefineConstants WINDOWS + UseWindowsForms：使主库的 #if WINDOWS WinForms 代码进入测试编译范围，
+    可为不依赖真实句柄的 WinForms 扩展（CSV 导出、跨线程守卫等）补自动化回归。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <DefineConstants>$(DefineConstants);WINDOWS</DefineConstants>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- net48 迁移后无 Task.WaitAsync，事件等待统一改 Task.Wait 阻塞式（测试线程池无同步上下文，安全） -->
+    <NoWarn>$(NoWarn);xUnit1031</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../KaiWu.Toolkit/KaiWu.Toolkit.csproj" />
+  </ItemGroup>
+
+</Project>

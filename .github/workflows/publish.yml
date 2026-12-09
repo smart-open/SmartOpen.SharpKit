@@ -6,7 +6,8 @@ on:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    # net48 目标在 windows runner 上原生构建与测试（ubuntu 无法运行 .NET Framework 测试宿主）
+    runs-on: windows-latest
     # 与 NuGet.org Trusted Publishing 策略中的 Environment 保持一致
     environment: production
     permissions:
@@ -17,25 +18,28 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # SDK 9 可构建 net48 目标（LangVersion 8.0 由 Directory.Build.props 锁定）
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '9.0.x'
 
       - name: Verify tag matches package version
+        shell: pwsh
         run: |
-          tag_version="${GITHUB_REF_NAME#v}"
-          package_version=$(grep -oPm1 '(?<=<Version>)[^<]+' src/SmartOpen.SharpKit/SmartOpen.SharpKit.csproj)
-          if [ "$tag_version" != "$package_version" ]; then
-            echo "::error::Tag v$tag_version does not match csproj version $package_version"
+          $tag = $env:GITHUB_REF_NAME -replace '^v', ''
+          $csproj = Get-Content src/KaiWu.Toolkit/KaiWu.Toolkit.csproj -Raw
+          if ($csproj -notmatch '<Version>([^<]+)</Version>') { Write-Error 'Version element not found'; exit 1 }
+          if ($tag -ne $Matches[1]) {
+            Write-Error "Tag v$tag does not match csproj version $($Matches[1])"
             exit 1
-          fi
+          }
 
       - name: Test
-        run: dotnet test SmartOpen.SharpKit.sln -c Release --nologo
+        run: dotnet test KaiWu.Toolkit.sln -c Release --nologo
 
       - name: Pack
-        run: dotnet pack src/SmartOpen.SharpKit/SmartOpen.SharpKit.csproj -c Release -o ./artifacts
+        run: dotnet pack src/KaiWu.Toolkit/KaiWu.Toolkit.csproj -c Release -o ./artifacts
 
       - name: NuGet Login (OIDC)
         id: login
