@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <rect width="960" height="360" fill="#ffffff"/>
+  <text x="480" y="30" font-size="18" font-weight="bold" text-anchor="middle" fill="#1e293b">SnowflakeIdGenerator 64 位 ID 布局（默认位段，按位宽比例）</text>
+  <text x="30.0" y="54" font-size="12" text-anchor="middle" fill="#94a3b8">0</text>
+  <text x="44.1" y="54" font-size="12" text-anchor="middle" fill="#94a3b8">1</text>
+  <text x="620.6" y="54" font-size="12" text-anchor="middle" fill="#94a3b8">42</text>
+  <text x="690.9" y="54" font-size="12" text-anchor="middle" fill="#94a3b8">47</text>
+  <text x="761.2" y="54" font-size="12" text-anchor="middle" fill="#94a3b8">52</text>
+  <text x="930.0" y="54" font-size="12" text-anchor="middle" fill="#94a3b8">64</text>
+  <rect x="30" y="62" width="14.1" height="54" fill="#f1f5f9" stroke="#475569"/>
+  <text x="37.0" y="94" font-size="12" text-anchor="middle" fill="#334155">1</text>
+  <rect x="44.1" y="62" width="576.6" height="54" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="332.3" y="94" font-size="14" font-weight="bold" text-anchor="middle" fill="#1e3a8a">41 位毫秒时间戳（可用约 69 年）</text>
+  <rect x="620.6" y="62" width="70.3" height="54" fill="#dcfce7" stroke="#059669"/>
+  <text x="655.8" y="94" font-size="12" text-anchor="middle" fill="#065f46">5</text>
+  <rect x="690.9" y="62" width="70.3" height="54" fill="#dcfce7" stroke="#059669"/>
+  <text x="726.1" y="94" font-size="12" text-anchor="middle" fill="#065f46">5</text>
+  <rect x="761.2" y="62" width="168.8" height="54" fill="#fef9c3" stroke="#ca8a04"/>
+  <text x="845.6" y="94" font-size="13" font-weight="bold" text-anchor="middle" fill="#854d0e">12 位序列号</text>
+  <text x="930" y="132" font-size="12" text-anchor="end" fill="#94a3b8">上方数字 = 位边界（64 位，高位在左）</text>
+  <rect x="30" y="148" width="172" height="120" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="116" y="172" font-size="13" font-weight="bold" text-anchor="middle" fill="#1e293b">符号位 · 1 位</text>
+  <text x="116" y="194" font-size="12" text-anchor="middle" fill="#475569">恒 0</text>
+  <text x="116" y="212" font-size="12" text-anchor="middle" fill="#475569">ID 恒为正数</text>
+  <rect x="212" y="148" width="172" height="120" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="298" y="172" font-size="13" font-weight="bold" text-anchor="middle" fill="#1e293b">时间戳 · 41 位</text>
+  <text x="298" y="194" font-size="12" text-anchor="middle" fill="#475569">毫秒，相对纪元</text>
+  <text x="298" y="212" font-size="12" text-anchor="middle" fill="#475569">（默认 Twitter 纪元</text>
+  <text x="298" y="230" font-size="12" text-anchor="middle" fill="#475569">2010-11-04T01:42:54.657Z）</text>
+  <text x="298" y="248" font-size="12" text-anchor="middle" fill="#475569">可用约 69 年</text>
+  <rect x="394" y="148" width="172" height="120" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="480" y="172" font-size="13" font-weight="bold" text-anchor="middle" fill="#1e293b">数据中心 · 5 位</text>
+  <text x="480" y="194" font-size="12" text-anchor="middle" fill="#475569">取值 0~31</text>
+  <text x="480" y="212" font-size="12" text-anchor="middle" fill="#475569">与机器 ID 组合</text>
+  <text x="480" y="230" font-size="12" text-anchor="middle" fill="#475569">集群内必须唯一</text>
+  <rect x="576" y="148" width="172" height="120" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="662" y="172" font-size="13" font-weight="bold" text-anchor="middle" fill="#1e293b">机器 · 5 位</text>
+  <text x="662" y="194" font-size="12" text-anchor="middle" fill="#475569">取值 0~31</text>
+  <text x="662" y="212" font-size="12" text-anchor="middle" fill="#475569">（WorkerId）</text>
+  <rect x="758" y="148" width="172" height="120" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="844" y="172" font-size="13" font-weight="bold" text-anchor="middle" fill="#1e293b">序列号 · 12 位</text>
+  <text x="844" y="194" font-size="12" text-anchor="middle" fill="#475569">单毫秒上限 4096 个</text>
+  <text x="844" y="212" font-size="12" text-anchor="middle" fill="#475569">耗尽自动顺延</text>
+  <text x="844" y="230" font-size="12" text-anchor="middle" fill="#475569">到下一毫秒</text>
+  <text x="30" y="296" font-size="12" fill="#475569">反解：ExtractTimestamp / ExtractDataCenterId / ExtractWorkerId / ExtractSequence 可从 ID 还原各字段（仅适用本类默认位布局）</text>
+  <text x="30" y="316" font-size="12" fill="#475569">线程安全：实例方法可多线程并发调用（实例锁串行发号）；同毫秒内序列号单调递增，多机靠 DataCenterId + WorkerId 区分</text>
+  <text x="30" y="336" font-size="12" fill="#64748b">时钟回拨：小幅自旋等待追上（默认容忍 2000ms），大幅按策略拒绝发号或借用未来时间戳，任何情况下不发出重复 ID</text>
+</svg>

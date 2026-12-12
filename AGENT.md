@@ -121,6 +121,7 @@ BCL 补齐包（csproj 已固定 8.0.x，勿随意升）：System.Text.Json、Sy
 - net48 无 `Environment.TickCount64`；需要长间隔计时（等待超时等）一律 `Stopwatch`（TickCount 为 int，进程运行约 24.9 天回绕后差值变负，超时判定失真）。
 - **幂等标志与收尾函数的顺序陷阱**：若"先置位标志 → 再调收尾函数"而收尾函数开头有同一标志的守卫，首次调用即被守卫拦截空转（KwTcpClient.Dispose 曾中招，2026-12-12 修复）——正确顺序是收尾先执行、标志最后置位（用 Interlocked.Exchange 兼顾并发幂等）。
 - **关闭持有挂起重叠 IO 的 socket**：Dispose 会中止在途 ReceiveAsync，Windows 可能以 **RST 而非优雅 FIN** 收尾，对端读侧表现为 IOException（连接被强制关闭）而非返回 0，且偶发形态不稳定——关闭链路的测试断言与异常谱系须同时兼容两种关闭形态（2026-12-12 TcpPipeline 回归测试验证过）。
+- **PrintDocument 打印坐标系双重偏移**（2026-12-12 探针在真实 PrintPage 事件实测，Microsoft Print to PDF）：`e.MarginBounds` **恒为页面系坐标，不随 `OriginAtMargins` 调整**；而 `OriginAtMargins=true` 时 Graphics 原点平移到 `(Margins.Left, Margins.Top)`——DrawFit 以 MarginBounds 定位时两者叠加双重偏移（A4 内容落在约 50.8mm 处），且 PrintDocument 默认 Margins=1 英寸还会把整页位图缩至约 0.758 倍。毫米级打印必须 `Margins` 归零并用 MarginBounds 的整页语义（原点=纸张左上角），与 PDF/OFD 版面一致；硬边距内的内容会被物理裁切。勿"顺手"删掉 PrintHelper 中的边距归零代码。
 
 ## 9. 回写规则（每批次收尾必做）
 

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <marker id="mBlue" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#2563eb"/></marker>
+    <marker id="mOrange" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#ea580c"/></marker>
+    <marker id="mGreen" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#059669"/></marker>
+  </defs>
+  <rect width="960" height="600" fill="#ffffff"/>
+  <text x="480" y="32" font-size="18" font-weight="bold" text-anchor="middle" fill="#1e293b">MultiEncrypt 多层加密管线与密文字节布局</text>
+  <line x1="140" y1="92" x2="176" y2="92" stroke="#2563eb" stroke-width="2" marker-end="url(#mBlue)"/>
+  <line x1="347" y1="92" x2="380" y2="92" stroke="#2563eb" stroke-width="2" marker-end="url(#mBlue)"/>
+  <line x1="551" y1="92" x2="584" y2="92" stroke="#2563eb" stroke-width="2" marker-end="url(#mBlue)"/>
+  <line x1="769" y1="92" x2="801" y2="92" stroke="#2563eb" stroke-width="2" marker-end="url(#mBlue)"/>
+  <line x1="480" y1="158" x2="262" y2="130" stroke="#059669" stroke-width="1.5" marker-end="url(#mGreen)"/>
+  <line x1="480" y1="158" x2="466" y2="130" stroke="#059669" stroke-width="1.5" marker-end="url(#mGreen)"/>
+  <line x1="480" y1="158" x2="700" y2="130" stroke="#059669" stroke-width="1.5" marker-end="url(#mGreen)"/>
+  <line x1="745" y1="235" x2="745" y2="130" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#mOrange)"/>
+  <text x="753" y="185" font-size="12" fill="#ea580c">强制末位</text>
+  <rect x="30" y="60" width="110" height="64" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="85" y="88" font-size="14" font-weight="bold" text-anchor="middle" fill="#1e293b">明文</text>
+  <text x="85" y="110" font-size="12" text-anchor="middle" fill="#475569">UTF-8 字节</text>
+  <rect x="177" y="60" width="170" height="64" rx="8" fill="#ecfccb" stroke="#65a30d" stroke-width="1.5"/>
+  <text x="262" y="88" font-size="14" font-weight="bold" text-anchor="middle" fill="#1e293b">SM4 加密（CBC）</text>
+  <text x="262" y="110" font-size="12" text-anchor="middle" fill="#475569">国密对称</text>
+  <rect x="381" y="60" width="170" height="64" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="466" y="88" font-size="14" font-weight="bold" text-anchor="middle" fill="#1e293b">AES-256 加密（CBC）</text>
+  <text x="466" y="110" font-size="12" text-anchor="middle" fill="#475569">通用对称</text>
+  <rect x="585" y="60" width="184" height="64" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="677" y="88" font-size="14" font-weight="bold" text-anchor="middle" fill="#1e293b">HMAC-SHA256</text>
+  <text x="677" y="110" font-size="12" text-anchor="middle" fill="#475569">附加 MAC（末位）</text>
+  <rect x="802" y="60" width="128" height="64" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="866" y="88" font-size="14" font-weight="bold" text-anchor="middle" fill="#1e293b">密文输出</text>
+  <text x="866" y="110" font-size="12" text-anchor="middle" fill="#475569">Base64</text>
+  <rect x="400" y="158" width="160" height="40" rx="8" fill="#f0fdf4" stroke="#059669" stroke-width="1.5"/>
+  <text x="480" y="183" font-size="14" font-weight="bold" text-anchor="middle" fill="#065f46">口令 password</text>
+  <text x="480" y="216" font-size="13" text-anchor="middle" fill="#047857">口令经 PBKDF2-SHA256 + 各层独立随机盐派生密钥（三层密钥互不相同）</text>
+  <rect x="30" y="235" width="900" height="56" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="45" y="258" font-size="13" fill="#9a3412">层序约束：HmacSha256 完整性层必须位于末位 —— verify-then-decrypt：解密前先固定时间比较 MAC，密文被篡改立即识别</text>
+  <text x="45" y="280" font-size="13" fill="#9a3412">违规层序在解密前即失败：Encrypt 抛 ArgumentException，TryDecrypt 直接返回 false（Try 语义不抛）</text>
+  <text x="30" y="316" font-size="15" font-weight="bold" fill="#1e293b">密文字节布局（单层 SM4/AES 密文格式）</text>
+  <rect x="30" y="326" width="170" height="44" fill="#bfdbfe" stroke="#2563eb"/>
+  <text x="115" y="353" font-size="13" text-anchor="middle" fill="#1e3a8a">salt 随机盐 · 16 B</text>
+  <rect x="200" y="326" width="170" height="44" fill="#bfdbfe" stroke="#2563eb"/>
+  <text x="285" y="353" font-size="13" text-anchor="middle" fill="#1e3a8a">iv 随机 IV · 16 B</text>
+  <rect x="370" y="326" width="560" height="44" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="650" y="353" font-size="13" text-anchor="middle" fill="#1e3a8a">cipher 密文（长度随明文）</text>
+  <text x="30" y="390" font-size="12" fill="#64748b">随机盐 + 随机 IV 前置：相同明文每次加密产出不同密文；解密失败 Try 语义返回 false</text>
+  <text x="30" y="418" font-size="15" font-weight="bold" fill="#1e293b">HMAC-SHA256 层载荷（在数据尾部追加）</text>
+  <rect x="30" y="428" width="560" height="44" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="310" y="455" font-size="13" text-anchor="middle" fill="#1e3a8a">data（前层密文）</text>
+  <rect x="590" y="428" width="150" height="44" fill="#bbf7d0" stroke="#059669"/>
+  <text x="665" y="455" font-size="13" text-anchor="middle" fill="#065f46">MAC 盐 · 16 B</text>
+  <rect x="740" y="428" width="190" height="44" fill="#bbf7d0" stroke="#059669"/>
+  <text x="835" y="455" font-size="13" text-anchor="middle" fill="#065f46">HMAC-SHA256 · 32 B</text>
+  <text x="30" y="492" font-size="12" fill="#64748b">MAC 覆盖 data + salt（防盐被替换）；校验使用固定时间比较，先验 MAC 再解密</text>
+  <text x="30" y="514" font-size="12" fill="#475569">口令派生：PBKDF2-SHA256，迭代 210,000（全库常量 CryptoCompat.DefaultPbkdf2Iterations；调整会破坏既有密文可解性）</text>
+  <rect x="30" y="538" width="900" height="46" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="45" y="566" font-size="13" font-weight="bold" fill="#475569">图例</text>
+  <line x1="105" y1="561" x2="145" y2="561" stroke="#2563eb" stroke-width="2"/>
+  <text x="152" y="566" font-size="13" fill="#475569">加密主数据流</text>
+  <line x1="300" y1="561" x2="340" y2="561" stroke="#059669" stroke-width="1.5"/>
+  <text x="347" y="566" font-size="13" fill="#475569">口令密钥派生</text>
+  <line x1="495" y1="561" x2="535" y2="561" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="542" y="566" font-size="13" fill="#475569">层序约束（控制）</text>
+</svg>

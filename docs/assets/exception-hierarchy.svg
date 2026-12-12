@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="700" viewBox="0 0 960 700" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <marker id="mGray" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6b7280"/></marker>
+    <marker id="mOrange" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#ea580c"/></marker>
+    <marker id="mPurple" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#7c3aed"/></marker>
+  </defs>
+  <rect width="960" height="700" fill="#ffffff"/>
+  <text x="480" y="32" font-size="18" font-weight="bold" text-anchor="middle" fill="#1e293b">KaiWu.Toolkit 异常体系（分类异常 + 业务场景）</text>
+  <line x1="90" y1="100" x2="90" y2="595" stroke="#6b7280" stroke-width="1.5"/>
+  <line x1="90" y1="145" x2="126" y2="145" stroke="#6b7280" stroke-width="1.5" marker-end="url(#mGray)"/>
+  <line x1="90" y1="195" x2="126" y2="195" stroke="#6b7280" stroke-width="1.5" marker-end="url(#mGray)"/>
+  <line x1="90" y1="245" x2="126" y2="245" stroke="#6b7280" stroke-width="1.5" marker-end="url(#mGray)"/>
+  <line x1="90" y1="295" x2="126" y2="295" stroke="#6b7280" stroke-width="1.5" marker-end="url(#mGray)"/>
+  <line x1="90" y1="345" x2="126" y2="345" stroke="#6b7280" stroke-width="1.5" marker-end="url(#mGray)"/>
+  <line x1="90" y1="395" x2="126" y2="395" stroke="#6b7280" stroke-width="1.5" marker-end="url(#mGray)"/>
+  <line x1="90" y1="445" x2="126" y2="445" stroke="#6b7280" stroke-width="1.5" marker-end="url(#mGray)"/>
+  <line x1="90" y1="495" x2="126" y2="495" stroke="#6b7280" stroke-width="1.5" marker-end="url(#mGray)"/>
+  <line x1="90" y1="545" x2="126" y2="545" stroke="#6b7280" stroke-width="1.5" marker-end="url(#mGray)"/>
+  <line x1="90" y1="595" x2="126" y2="595" stroke="#6b7280" stroke-width="1.5" marker-end="url(#mGray)"/>
+  <rect x="130" y="125" width="300" height="40" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="145" y="142" font-size="13" font-weight="bold" fill="#1e293b">KwArgumentException</text>
+  <text x="145" y="158" font-size="11" fill="#64748b">参数 / 输入错误（ParameterName）</text>
+  <rect x="130" y="175" width="300" height="40" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="145" y="192" font-size="13" font-weight="bold" fill="#1e293b">KwCommunicationException</text>
+  <text x="145" y="208" font-size="11" fill="#64748b">网络 / 设备通信（RemoteEndPoint）</text>
+  <rect x="130" y="225" width="300" height="40" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="145" y="242" font-size="13" font-weight="bold" fill="#1e293b">KwTimeoutException</text>
+  <text x="145" y="258" font-size="11" fill="#64748b">超时（ElapsedMilliseconds）</text>
+  <rect x="130" y="275" width="300" height="40" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="145" y="292" font-size="13" font-weight="bold" fill="#1e293b">KwIOException</text>
+  <text x="145" y="308" font-size="11" fill="#64748b">文件 / 磁盘 / 权限</text>
+  <rect x="130" y="325" width="300" height="40" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="145" y="342" font-size="13" font-weight="bold" fill="#1e293b">KwDataFormatException</text>
+  <text x="145" y="358" font-size="11" fill="#64748b">解析 / 转换失败</text>
+  <rect x="130" y="375" width="300" height="40" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="145" y="392" font-size="13" font-weight="bold" fill="#1e293b">KwConfigurationException</text>
+  <text x="145" y="408" font-size="11" fill="#64748b">配置错误</text>
+  <rect x="130" y="425" width="300" height="40" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="145" y="442" font-size="13" font-weight="bold" fill="#1e293b">KwOperationException</text>
+  <text x="145" y="458" font-size="11" fill="#64748b">业务操作失败</text>
+  <rect x="130" y="475" width="300" height="40" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="145" y="492" font-size="13" font-weight="bold" fill="#1e293b">KwSecurityException</text>
+  <text x="145" y="508" font-size="11" fill="#64748b">加密 / 权限不足</text>
+  <rect x="130" y="525" width="300" height="40" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="145" y="542" font-size="13" font-weight="bold" fill="#1e293b">KwConcurrencyException</text>
+  <text x="145" y="558" font-size="11" fill="#64748b">锁 / 竞态</text>
+  <rect x="130" y="575" width="300" height="40" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="145" y="592" font-size="13" font-weight="bold" fill="#1e293b">KwBusinessException</text>
+  <text x="145" y="608" font-size="11" fill="#64748b">业务场景异常（Scenario 枚举）</text>
+  <rect x="60" y="52" width="320" height="48" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="220" y="72" font-size="14" font-weight="bold" text-anchor="middle" fill="#1e3a8a">KwException（统一异常基类）</text>
+  <text x="220" y="91" font-size="12" text-anchor="middle" fill="#3b5bdb">ErrorCode 业务错误码 + OccurredAt 发生时刻</text>
+  <rect x="470" y="125" width="460" height="260" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="700" y="152" font-size="15" font-weight="bold" text-anchor="middle" fill="#1e293b">BusinessScenario（业务场景枚举，11 个场景）</text>
+  <text x="700" y="172" font-size="12" text-anchor="middle" fill="#64748b">KwBusinessException.Scenario 取值，按场景分流处理 / 上报</text>
+  <text x="495" y="200" font-size="13" fill="#334155">DeviceCommunication<tspan fill="#64748b" font-size="12">  设备通信</tspan></text>
+  <text x="495" y="228" font-size="13" fill="#334155">Network<tspan fill="#64748b" font-size="12">  网络请求</tspan></text>
+  <text x="495" y="256" font-size="13" fill="#334155">FileIO<tspan fill="#64748b" font-size="12">  文件读写</tspan></text>
+  <text x="495" y="284" font-size="13" fill="#334155">Config<tspan fill="#64748b" font-size="12">  配置管理</tspan></text>
+  <text x="495" y="312" font-size="13" fill="#334155">DataParse<tspan fill="#64748b" font-size="12">  数据解析</tspan></text>
+  <text x="495" y="340" font-size="13" fill="#334155">Recipe<tspan fill="#64748b" font-size="12">  配方管理</tspan></text>
+  <text x="725" y="200" font-size="13" fill="#334155">Database<tspan fill="#64748b" font-size="12">  数据库存取</tspan></text>
+  <text x="725" y="228" font-size="13" fill="#334155">Auth<tspan fill="#64748b" font-size="12">  登录鉴权</tspan></text>
+  <text x="725" y="256" font-size="13" fill="#334155">ThirdParty<tspan fill="#64748b" font-size="12">  第三方服务</tspan></text>
+  <text x="725" y="284" font-size="13" fill="#334155">BackgroundJob<tspan fill="#64748b" font-size="12">  后台作业</tspan></text>
+  <text x="725" y="312" font-size="13" fill="#334155">Other<tspan fill="#64748b" font-size="12">  其他</tspan></text>
+  <path d="M430,595 L620,595 L620,389" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#mOrange)"/>
+  <text x="525" y="588" font-size="12" fill="#c2410c">Scenario 取值</text>
+  <rect x="470" y="430" width="460" height="110" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="485" y="455" font-size="13" font-weight="bold" fill="#6d28d9">ExceptionExtensions（归一化包装）</text>
+  <text x="485" y="477" font-size="12" fill="#5b21b6">ToKwException：任意 BCL / 第三方异常归一化为对应分类异常类型</text>
+  <text x="485" y="495" font-size="12" fill="#5b21b6">（如 SocketException → KwCommunicationException）</text>
+  <text x="485" y="513" font-size="12" fill="#5b21b6">原异常保留为 InnerException，消息沿用；另提供 GetRoot 根因提取</text>
+  <text x="485" y="531" font-size="12" fill="#5b21b6">/ ToDetailedString 详情拼装 / TryRun Try 语义执行</text>
+  <path d="M470,470 L450,470 L450,76 L384,76" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6,3" marker-end="url(#mPurple)"/>
+  <text transform="rotate(-90 444 300)" x="444" y="300" font-size="12" fill="#7c3aed" text-anchor="middle">归一化包装到分类类型</text>
+  <rect x="30" y="640" width="900" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="45" y="662" font-size="12" font-weight="bold" fill="#475569">图例</text>
+  <line x1="95" y1="657" x2="131" y2="657" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="138" y="662" font-size="12" fill="#475569">继承关系</text>
+  <line x1="255" y1="657" x2="291" y2="657" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="298" y="662" font-size="12" fill="#475569">枚举取值关联</text>
+  <line x1="435" y1="657" x2="471" y2="657" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="478" y="662" font-size="12" fill="#475569">归一化包装 / 旁注</text>
+</svg>

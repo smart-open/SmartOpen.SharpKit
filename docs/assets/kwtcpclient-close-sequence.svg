@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="740" viewBox="0 0 960 740" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <marker id="mBlue" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#2563eb"/></marker>
+    <marker id="mOrange" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#ea580c"/></marker>
+    <marker id="mGray" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6b7280"/></marker>
+    <marker id="mPurple" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#7c3aed"/></marker>
+  </defs>
+  <rect width="960" height="740" fill="#ffffff"/>
+  <text x="480" y="30" font-size="18" font-weight="bold" text-anchor="middle" fill="#1e293b">KwTcpClient 关闭链路时序（CloseAsync / Dispose）</text>
+  <line x1="120" y1="80" x2="120" y2="600" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+  <line x1="370" y1="80" x2="370" y2="600" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+  <line x1="620" y1="80" x2="620" y2="600" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+  <line x1="860" y1="80" x2="860" y2="600" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="45" y="50" width="150" height="30" rx="6" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.5"/>
+  <text x="120" y="70" font-size="14" font-weight="bold" text-anchor="middle" fill="#312e81">调用方</text>
+  <rect x="295" y="50" width="150" height="30" rx="6" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.5"/>
+  <text x="370" y="70" font-size="14" font-weight="bold" text-anchor="middle" fill="#312e81">KwTcpClient</text>
+  <rect x="545" y="50" width="150" height="30" rx="6" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.5"/>
+  <text x="620" y="70" font-size="14" font-weight="bold" text-anchor="middle" fill="#312e81">接收循环</text>
+  <rect x="790" y="50" width="140" height="30" rx="6" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.5"/>
+  <text x="860" y="70" font-size="14" font-weight="bold" text-anchor="middle" fill="#312e81">管线回调</text>
+  <line x1="124" y1="100" x2="366" y2="100" stroke="#2563eb" stroke-width="2" marker-end="url(#mBlue)"/>
+  <text x="245" y="92" font-size="13" font-weight="bold" text-anchor="middle" fill="#1d4ed8">① CloseAsync()</text>
+  <rect x="245" y="110" width="250" height="44" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
+  <text x="370" y="128" font-size="12" text-anchor="middle" fill="#9a3412">持生命周期锁 _lifecycleLock</text>
+  <text x="370" y="145" font-size="12" text-anchor="middle" fill="#9a3412">（与 ConnectAsync 串行化）</text>
+  <line x1="374" y1="168" x2="616" y2="168" stroke="#ea580c" stroke-width="1.5" marker-end="url(#mOrange)"/>
+  <text x="495" y="184" font-size="12" text-anchor="middle" fill="#c2410c">先释放 socket（打断 ReceiveAsync）</text>
+  <rect x="505" y="192" width="230" height="58" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="620" y="210" font-size="12" text-anchor="middle" fill="#475569">ReceiveAsync 抛</text>
+  <text x="620" y="227" font-size="12" text-anchor="middle" fill="#475569">ObjectDisposedException</text>
+  <text x="620" y="244" font-size="12" text-anchor="middle" fill="#475569">→ 正常退出路径（不告警）</text>
+  <line x1="624" y1="264" x2="856" y2="264" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#mGray)"/>
+  <text x="740" y="280" font-size="12" text-anchor="middle" fill="#475569">FireChannelInactiveAsync()（一次）</text>
+  <rect x="505" y="288" width="230" height="58" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="620" y="306" font-size="12" text-anchor="middle" fill="#475569">finally 收尾（连接断开统一出口）：</text>
+  <text x="620" y="323" font-size="12" text-anchor="middle" fill="#475569">翻转 IsConnected = false</text>
+  <text x="620" y="340" font-size="12" text-anchor="middle" fill="#475569">TryDisposeSocket 释放 socket</text>
+  <line x1="616" y1="360" x2="374" y2="360" stroke="#2563eb" stroke-width="2" marker-end="url(#mBlue)"/>
+  <text x="495" y="376" font-size="12" font-weight="bold" text-anchor="middle" fill="#1d4ed8">接收循环退出，await loop 返回</text>
+  <rect x="245" y="384" width="250" height="44" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
+  <text x="370" y="402" font-size="12" text-anchor="middle" fill="#9a3412">finally：释放生命周期锁</text>
+  <text x="370" y="419" font-size="12" text-anchor="middle" fill="#9a3412">（关锁返回，串行化保障）</text>
+  <line x1="366" y1="444" x2="124" y2="444" stroke="#2563eb" stroke-width="2" marker-end="url(#mBlue)"/>
+  <text x="245" y="460" font-size="13" font-weight="bold" text-anchor="middle" fill="#1d4ed8">② CloseAsync 返回</text>
+  <line x1="124" y1="480" x2="366" y2="480" stroke="#2563eb" stroke-width="2" marker-end="url(#mBlue)"/>
+  <text x="245" y="496" font-size="13" font-weight="bold" text-anchor="middle" fill="#1d4ed8">③ Dispose()（同步关闭）</text>
+  <rect x="235" y="506" width="270" height="64" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
+  <text x="370" y="524" font-size="12" text-anchor="middle" fill="#9a3412">④ 先同步执行 CloseAsync()</text>
+  <text x="370" y="541" font-size="12" text-anchor="middle" fill="#9a3412">⑤ 后 Interlocked.Exchange 置位</text>
+  <text x="370" y="558" font-size="12" text-anchor="middle" fill="#9a3412">　 _disposed=1 —— 顺序反了被守卫空转</text>
+  <line x1="366" y1="588" x2="124" y2="588" stroke="#2563eb" stroke-width="2" marker-end="url(#mBlue)"/>
+  <text x="245" y="604" font-size="12" text-anchor="middle" fill="#1d4ed8">Dispose 返回（信号量等资源已释放）</text>
+  <line x1="370" y1="618" x2="370" y2="578" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#mPurple)"/>
+  <rect x="30" y="618" width="900" height="86" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="45" y="640" font-size="13" font-weight="bold" fill="#6d28d9">反例（勿效仿）—— 历史教训（AGENT.md §8）：</text>
+  <text x="45" y="660" font-size="12" fill="#5b21b6">① 管线回调内同步调 Dispose / CloseAsync = 死锁：关闭流程持生命周期锁等接收循环退出，循环又须等回调返回</text>
+  <text x="45" y="678" font-size="12" fill="#5b21b6">　 → 回调内请改用异步版本（await CloseAsync）或触发标志交由外部线程关闭</text>
+  <text x="45" y="696" font-size="12" fill="#5b21b6">② 旧版 Dispose「先置位 _disposed 再关闭」→ 首次调用被 CloseAsync 开头的守卫拦截空转</text>
+  <rect x="30" y="708" width="900" height="26" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="45" y="726" font-size="12" font-weight="bold" fill="#475569">图例</text>
+  <line x1="95" y1="721" x2="131" y2="721" stroke="#2563eb" stroke-width="2"/>
+  <text x="138" y="726" font-size="12" fill="#475569">调用 / 返回（主流程）</text>
+  <line x1="310" y1="721" x2="346" y2="721" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="353" y="726" font-size="12" fill="#475569">控制（锁 / socket 释放）</text>
+  <line x1="545" y1="721" x2="581" y2="721" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <text x="588" y="726" font-size="12" fill="#475569">事件 / 回调（异步）</text>
+  <line x1="745" y1="721" x2="781" y2="721" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <text x="788" y="726" font-size="12" fill="#475569">反例标注</text>
+</svg>

@@ -15,11 +15,13 @@
 - **`ChannelPipeline`**：`SendOutboundAsync` 的出站处理器链改为在管线内部锁外执行（锁内仅取处理器快照），消除持锁同步执行用户处理器引发的潜在阻塞与死锁风险。
 - **`QueuedEventBus`**：后台分发线程因队列实现缺陷异常退出时，现在会先经 `OnError` 上报异常再退出，不再静默消失；正常关闭信号的判定同步收窄为取消/通道关闭（内置队列实现的关闭信号仍以返回 null 表达）。
 - **`IniHelper`**：内部解析方法代码格式修正（无行为变化）。
+- **`PrintHelper` 打印坐标系错配修复**：`OriginAtMargins=true` 单独启用并不能对齐坐标系——探针实测（Microsoft Print to PDF，真实 PrintPage 事件）证实 Graphics 原点平移到 `(Margins.Left, Margins.Top)`，而 `e.MarginBounds` 恒为页面系坐标不随其调整，两者叠加造成双重边距偏移（A4 内容落在约 50.8mm 处），且 PrintDocument 默认 1 英寸边距把整页位图缩至约 0.758 倍。现固定 `Margins=(0,0,0,0)`（保持 `OriginAtMargins=true`，原点=纸张左上角、MarginBounds=整页），`PrintTemplateWithDialog` 在用户确认对话框后、打印前再强制边距归零（兜底对话框改写 DefaultPageSettings）：模板毫米坐标相对纸张左上角 1:1 映射，打印与 PDF/OFD 导出版面一致；打印机硬边距（典型 2~6mm）内的内容会被物理裁切。公开 API 无签名变化。
 
 ### 文档
 
 - `README.md`：项目目录结构补全 Base/Concurrency/Logging/Tracing/WinForms/Security/Excel 等此前缺失的目录条目。
 - 补全《规则驱动开发》§8.1/§8.2 裁剪声明缺口：新增 `docs/技术设计文档.md`（技术架构图、核心模块设计要点、KwTcpClient/QueuedEventBus 状态图、异常处理策略、数据流图）与 `docs/研发计划.md`（里程碑批次史、通用验收标准与验证基线）；`README.md` 交付文档说明与 `AGENT.md` 仓库结构表同步补链。
+- 新增 4 张技术图（`docs/assets/`：MultiEncrypt 多层加密管线与密文字节布局、KwTcpClient 关闭链路时序、雪花 ID 64 位位段布局、异常体系层次图）与 2 张 AI 插画（README 头图、使用手册横幅），并分别嵌入 README、使用手册与技术设计文档对应章节。
 
 ### 测试
 
@@ -27,7 +29,7 @@
 
 ### 已知限制
 
-- 打印 `OriginAtMargins` 修复待真实打印机目检确认（backlog T-1）——经用户批准不阻塞 1.0.0 出包（2026-12-12）。
+- 打印坐标系错配（backlog T-1）已按 Margins 置 0 方案修复落地（2026-12-12 探针实测裁决，见上方修复条目），待最终真机目检确认——经用户批准不阻塞 1.0.0 出包。
 
 ## [0.1.0] - 2026-12-12
 
@@ -52,7 +54,7 @@
 
 ### 变更（相对 0.0.1 快照版）
 
-- 打印对齐：`PrintHelper` 启用 `OriginAtMargins`，消除打印内容整体偏移打印机硬边距（与 PDF/图片导出同版面口径）。
+- 打印对齐：`PrintHelper` 启用 `OriginAtMargins`，消除打印内容整体偏移打印机硬边距（与 PDF/图片导出同版面口径）。（1.0.0 修正：仅此不够，还需 Margins 归零消除双重边距偏移与缩放，详见 [1.0.0] 修复条目。）
 - `FixedLengthFrameDecoder` 移除 `maxBufferLength` 参数（内部缓冲天然受帧长上界约束，该参数原实现不可达）。
 - `KwTimeoutException` 构造拒绝负值 `elapsedMilliseconds`（`ArgumentOutOfRangeException`）——序列化以 -1 作 null 哨兵，允许负值会破坏往返恒等性。
 - `PdfWriterHelper.SaveFromBitmaps` 空位图序列改为显式 `ArgumentException`（零页 PDF 无法落盘，原先行为未定义）。
