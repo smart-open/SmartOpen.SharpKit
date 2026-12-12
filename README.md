@@ -9,7 +9,7 @@
 
 **设计哲学：**
 
-* **轻量 (Lightweight)：** 核心零依赖；仅 Excel（NPOI）与国密（BouncyCastle）模块带第三方依赖，按需引用。
+* **轻量 (Lightweight)：** 核心零依赖；仅 Excel（NPOI）、国密（BouncyCastle）、PDF 写入（PDFsharp 1.50, MIT）、PDF 读取（iTextSharp 5.5, LGPL）模块带第三方依赖，按需引用。
 * **安全 (Robust)：** 内置异常隔离、线程安全处理。
 * **好用 (Developer Friendly)：** 大量采用 C# 扩展方法（Extension Methods），让代码读起来像自然语言。
 
@@ -28,8 +28,15 @@
 | `KaiWu.Toolkit.PLC` | 工业通信底层处理 | `PlcConverter` (Read/TryRead/Write 全类型, 大端/小端), `PlcAddressParser` (VD20/M10.0/DB1.DBX2.3 地址解析), `PlcStatusParser` (位状态解析/变频器状态字) |
 | `KaiWu.Toolkit.Security` | 加密、哈希与编码（含国密） | `Md5Helper`, `ShaHelper`, `Base64Helper`, `AesHelper`, `Sm3Helper`, `Sm4Helper`, `Sm2Helper`, `MultiEncryptHelper` (多层加密: SM4→AES→HMAC 校验, PBKDF2 口令派生) |
 | `KaiWu.Toolkit.IO` | 文件读写与解析 | `IniHelper` (基于 Win32 API, 支持设备.配方管理), `CsvHelper`, `ConfigManager<T>` (JSON/XML 配置单例, 文件监听 + 更新事件) |
+| `KaiWu.Toolkit.Json` | JSON 处理（System.Text.Json） | `JsonHelper` (对象/集合/字典/元组/基础类型 ↔ JSON, Try 语义不抛异常), `ValueTupleJsonConverterFactory` (元组按数组形态), `PolymorphicJsonConverterFactory` + `JsonSubTypeAttribute` (多态: 按判别值转子类, 反射成员读写防栈溢出), `SimpleJsonConverter<T>` (自定义转换器便捷基类, [JsonConverter] 注解双向), `JsonExtensions` (ToJson/FromJson 链式扩展) |
 | `KaiWu.Toolkit.Logging` | 异步文件日志 | `FileLogger` (Channel 后台写入零阻塞, 按天分文件, 自动 traceId, 保留天数清理) |
 | `KaiWu.Toolkit.Concurrency` | 并发控制 | `AsyncWorkerQueue<T>` (生产者-消费者, 三种队列可选), `SemaphoreHelper` (超时保护防锁死) |
+| `KaiWu.Toolkit.IdGeneration` | 分布式 ID 生成器 | `SnowflakeIdGenerator` (雪花算法, 时钟回拨等待/借用双策略), `TimestampCounterIdGenerator` (时间戳+计数器, 单毫秒 104 万), `MongoObjectId` (MongoDB 兼容 ObjectId, 时间有序), `UuidHelper` (v4 / UUIDv7 / COMB 顺序 GUID) |
+| `KaiWu.Toolkit.Exceptions` | 分类异常体系 | `KwException` 基类 (错误码/发生时刻, 可二进制序列化), 9 个分类异常类型 (Argument/Communication/Timeout/IO/DataFormat/Configuration/Operation/Security/Concurrency), `KwBusinessException` (业务场景维度: 设备通信/网络/文件/配方/鉴权等 11 种), `ExceptionExtensions` (BCL 异常归一化包装/根因提取/TryRun) |
+| `KaiWu.Toolkit.TcpPipeline` | 管线化 TCP 设备客户端 (Netty 风格) | `KwTcpClient` (异步 IOCP 收发, 不阻塞线程), `ChannelPipeline` (入站头→尾/出站尾→头处理器链), 内置插件: 行/定长/长度字段拆包解码器, UTF8 编解码器, 行/长度字段编码器, Trace 日志插件 |
+| `KaiWu.Toolkit.Printing` | 打印模板引擎 | `PrintTemplate` (mm 定位 + `{{字段}}` 数据绑定, JSON 外置保存/加载), 元素: 文本/线/矩形/图片, `PrintTemplateEngine` (统一渲染器), `PrintHelper` (打印机枚举/模板打印/对话框打印) |
+| `KaiWu.Toolkit.Pdf` | PDF 读写 | `PdfWriterHelper` (位图页/打印模板 → PDF, 合并/拆分; 基于 PDFsharp 1.50 MIT), `PdfReaderHelper` (基础信息/文本提取; 基于 iTextSharp 5.5 LGPL) |
+| `KaiWu.Toolkit.Ofd` | OFD 版式文档读写 (GB/T 33190) | `OfdDocument` / `OfdWriter` / `OfdReader` (多页 + 文本/图形/图片对象 + 附件 + 注释; ZIP+XML 零依赖自研) |
 | `KaiWu.Toolkit.Excel` | Excel 导入导出 (NPOI) | `ExcelHelper` (支持 .xlsx 与 .xls Excel 97-2003, 列特性映射, 自定义转换器) |
 | `KaiWu.Toolkit.Helpers` | 杂项工具类 | `DateTimeHelper`, `MathHelper`, `ObjectConverterHelper`, `EnumHelper` (Description/Flags 拆分组合) |
 | `KaiWu.Toolkit.Tracing` | 多线程链路跟踪 | `TraceContext` (AsyncLocal traceId, 跨线程/await 自动流转, 嵌套安全) |
@@ -39,7 +46,7 @@
 
 ## 💻 快速开始 (Quick Start)
 
-通过 NuGet 安装整个套件后，按命名空间按需引用（NPOI/BouncyCastle 依赖已随包带入，无需额外安装）。
+通过 NuGet 安装整个套件后，按命名空间按需引用（NPOI/BouncyCastle/PDFsharp/iTextSharp 依赖已随包带入，无需额外安装）。
 
 ```bash
 dotnet add package KaiWu.Toolkit
@@ -132,6 +139,13 @@ KaiWu.Toolkit/
 │   │   ├── Network/                     # 网络相关
 │   │   ├── PLC/                         # 工业控制相关
 │   │   ├── IO/                          # 文件处理
+│   │   ├── Json/                        # JSON 处理
+│   │   ├── IdGeneration/                # 分布式 ID 生成器
+│   │   ├── Exceptions/                  # 分类异常体系
+│   │   ├── TcpPipeline/                 # 管线化 TCP 设备客户端
+│   │   ├── Printing/                    # 打印模板引擎
+│   │   ├── Pdf/                         # PDF 读写
+│   │   ├── Ofd/                         # OFD 版式文档读写
 │   │   └── KaiWu.Toolkit.csproj
 │   │
 │   └── KaiWu.Toolkit.Tests/        # 单元测试 (xUnit)
@@ -153,7 +167,7 @@ KaiWu.Toolkit/
 
 包 ID `KaiWu.Toolkit` 发布至 [NuGet.org](https://www.nuget.org/packages/KaiWu.Toolkit)。采用 **Trusted Publishing（OIDC）**，仓库中不需要保存长期 API Key。
 
-1. 按语义化版本更新 `src/KaiWu.Toolkit/KaiWu.Toolkit.csproj` 中的 `<Version>`（首个快照版为 `0.0.1`，正式版从 `1.0.0` 开始）。
+1. 按语义化版本更新 `src/KaiWu.Toolkit/KaiWu.Toolkit.csproj` 中的 `<Version>`，并在 `CHANGELOG.md` 落账（首个发布版为 `0.1.0`，正式版从 `1.0.0` 开始）。
 2. 本地验证：
    ```bash
    dotnet test KaiWu.Toolkit.sln -c Release
@@ -161,8 +175,8 @@ KaiWu.Toolkit/
    ```
 3. 打 Tag 并推送，触发 `.github/workflows/publish.yml`：
    ```bash
-   git tag v0.0.1
-   git push origin v0.0.1
+   git tag v0.1.0
+   git push origin v0.1.0
    ```
    工作流会先校验 Tag 与 csproj 版本一致，再跑测试、打包，通过 `NuGet/login@v1` 用 OIDC 换取临时 Key 推送（带 `--skip-duplicate`）。
 
@@ -174,7 +188,7 @@ KaiWu.Toolkit/
 如需手动推送，可用具备 `Push` scope、Glob 为 `KaiWu.Toolkit.*` 的 API Key：
 
 ```bash
-dotnet nuget push ./nupkgs/KaiWu.Toolkit.0.0.1.nupkg \
+dotnet nuget push ./nupkgs/KaiWu.Toolkit.0.1.0.nupkg \
   --api-key <你的API密钥> \
   --source https://api.nuget.org/v3/index.json
 ```

@@ -6,7 +6,7 @@
     <RootNamespace>KaiWu.Toolkit</RootNamespace>
     <AssemblyName>KaiWu.Toolkit</AssemblyName>
     <PackageId>KaiWu.Toolkit</PackageId>
-    <Version>0.0.1</Version>
+    <Version>0.1.0</Version>
     <Authors>smart-open</Authors>
     <Description>开物工具集：轻量、开箱即用的 C# 开发者工具箱（EventBus、扩展方法、PLC 辅助等）。</Description>
     <PackageTags>csharp;utils;eventbus;plc;helpers;kaiwu;toolkit</PackageTags>
@@ -28,13 +28,27 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- net48 补齐 BCL 缺口（均为 netstandard2.0 兼容包） -->
+    <!-- Exceptions 模块归类 HttpRequestException 需要（net48 SDK 工程默认不引用） -->
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Ofd 模块 ZIP 包读写需要（net48 SDK 工程默认不引用） -->
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <!-- net48 补齐 BCL 缺口（均为 netstandard2.0 兼容包） -->
     <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="8.0.0" />
     <PackageReference Include="System.Threading.Channels" Version="8.0.0" />
     <PackageReference Include="System.Threading.Tasks.Extensions" Version="4.5.4" />
     <PackageReference Include="System.Memory" Version="4.5.5" />
     <PackageReference Include="System.Text.Json" Version="8.0.5" />
+    <!-- PDF 读取（iTextSharp 5.5.13.4，LGPL 2.1）/ PDF 写入（PDFsharp 1.50.5147，MIT）—— 两者均支持 net48 -->
+    <PackageReference Include="iTextSharp" Version="5.5.13.4" />
+    <PackageReference Include="PDFsharp" Version="1.50.5147" />
     <!-- Excel 导入导出（支持 .xls Excel 97-2003 与 .xlsx）；国密算法 SM2/SM3/SM4 —— 两者均支持 net48 -->
     <PackageReference Include="NPOI" Version="2.7.2" />
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.5.1" />

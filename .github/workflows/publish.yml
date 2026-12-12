@@ -4,6 +4,11 @@ on:
   push:
     tags: [ 'v*' ]
 
+# 防止短时间连推多个 Tag 时两个发版流水线并行交错（不同版本先后上线顺序不可控）
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
 jobs:
   publish:
     # net48 目标在 windows runner 上原生构建与测试（ubuntu 无法运行 .NET Framework 测试宿主）
@@ -23,6 +28,10 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '9.0.x'
+
+      # 与 AGENT.md 验证基线对齐：Release 0 警告是硬约束，警告即阻断发布
+      - name: Build (zero warnings gate)
+        run: dotnet build KaiWu.Toolkit.sln -c Release --nologo -p:TreatWarningsAsErrors=true
 
       - name: Verify tag matches package version
         shell: pwsh

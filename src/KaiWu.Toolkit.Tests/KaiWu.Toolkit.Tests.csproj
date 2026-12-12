@@ -23,6 +23,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- ExceptionTests 归类 HttpRequestException 需要（net48 SDK 工程默认不引用） -->
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../KaiWu.Toolkit/KaiWu.Toolkit.csproj" />
   </ItemGroup>
 

@@ -1,0 +1,51 @@
+# Changelog
+
+本文件记录 KaiWu.Toolkit 的版本变更，格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
+版本事实源：`src/KaiWu.Toolkit/KaiWu.Toolkit.csproj` 的 `<Version>`（发布由 Tag 触发 CI，Tag 与 csproj 版本动态校验一致后才打包发布）。
+
+## [0.1.0] - 2026-12-12
+
+首个发布版本（0.0.1 为内部快照版，未发布至 NuGet）。
+
+### 新增
+
+**模块（命名空间即模块，按需引用；除注明外零第三方依赖）：**
+
+- **Exceptions** — 分类异常体系：`KwException` 基类（错误码/发生时刻，二进制序列化完整还原）、9 个分类异常类型、`KwBusinessException`（11 种业务场景）、`ExceptionExtensions`（BCL 异常归一化/根因提取/TryRun/详情拼装）。
+- **IdGeneration** — 分布式 ID 生成器：`SnowflakeIdGenerator`（时钟回拨等待/借用双策略）、`TimestampCounterIdGenerator`（单毫秒 1,048,576 个）、`MongoObjectId`（MongoDB 兼容布局）、`UuidHelper`（v4 / UUIDv7 / COMB）。
+- **Json** — System.Text.Json 封装：`JsonHelper`（Try 语义不抛）、`ValueTupleJsonConverterFactory`（元组按数组形态）、`PolymorphicJsonConverterFactory` + `JsonSubTypeAttribute`（按判别值转子类）、`SimpleJsonConverter<T>`（自定义转换器便捷基类）、`JsonExtensions`。
+- **Printing** — 打印模板引擎：毫米定位 + `{{字段}}` 数据绑定，一套 `PrintTemplateEngine` 统一渲染打印/图片/PDF 三路输出；模板 JSON 外置保存/加载。
+- **Pdf** — PDF 读写：`PdfWriterHelper`（位图页/模板 → PDF、合并/拆分；基于 PDFsharp 1.50.5147，MIT）、`PdfReaderHelper`（信息/文本提取；基于 iTextSharp 5.5.13.4，LGPL 2.1）。
+- **Ofd** — OFD 版式文档读写（GB/T 33190-2016）：`OfdDocument` / `OfdWriter` / `OfdReader`，ZIP+XML 零依赖自研，多页 + 文本/图形/图片对象 + 附件 + 注释。
+- **TcpPipeline** — 管线化 TCP 设备客户端（Netty 风格）：`KwTcpClient`（异步 IOCP 收发、默认 10s 连接超时）、`ChannelPipeline`（入站头→尾/出站尾→头处理器链）、内置行/定长/长度字段拆包解码器、UTF8 编解码器、`TraceLogHandler`。
+
+**其他：**
+
+- 仓库、程序集、命名空间与 NuGet 包统一命名为 `KaiWu.Toolkit`。
+- 第三方依赖承诺（仅 4 个，均 net48 兼容）：NPOI 2.7.2（Excel）、BouncyCastle.Cryptography 2.5.1（国密）、PDFsharp 1.50.5147（PDF 写入）、iTextSharp 5.5.13.4（PDF 读取）。
+
+### 变更（相对 0.0.1 快照版）
+
+- 打印对齐：`PrintHelper` 启用 `OriginAtMargins`，消除打印内容整体偏移打印机硬边距（与 PDF/图片导出同版面口径）。
+- `FixedLengthFrameDecoder` 移除 `maxBufferLength` 参数（内部缓冲天然受帧长上界约束，该参数原实现不可达）。
+- `KwTimeoutException` 构造拒绝负值 `elapsedMilliseconds`（`ArgumentOutOfRangeException`）——序列化以 -1 作 null 哨兵，允许负值会破坏往返恒等性。
+- `PdfWriterHelper.SaveFromBitmaps` 空位图序列改为显式 `ArgumentException`（零页 PDF 无法落盘，原先行为未定义）。
+- `OfdWriter.Save` 契约成文并强化：就地规范化模型（未分配 Id 自动编号、附件文件名消毒 + **同名去重**防 ZIP 条目覆盖丢失）。
+- `PrintHelper.GetInstalledPrinters` 在 Print Spooler 未启动等异常场景返回空列表（与 `GetDefaultPrinter` 容错口径一致）。
+- ID 生成器等待计时改用 `Stopwatch`（`Environment.TickCount` 为 int，长运行进程约 24.9 天回绕后超时判定失真）。
+
+### 修复
+
+- `MongoObjectId.Timestamp`：时间戳改无符号拼装，2038 年之后创建的 ID 不再因符号扩展还原成 1970 前时间。
+- `LengthFieldFrameDecoder`：恶意超大长度字段全程按 long 比较（原 int 截断可被 0xFFFFFFFF 绕过上限），超限抛 `KwDataFormatException` 且清空缓冲可继续接收。
+- `KwTcpClient`：`Dispose`/`CloseAsync` 真幂等（二次调用不再抛 `ObjectDisposedException`）；连接超时与用户取消在极窄竞态下也恒以 `TimeoutException`/`OperationCanceledException` 分流收场；重连不再泄漏旧代 `CancellationTokenSource`。
+- `ExceptionExtensions.ToDetailedString` 补出 `AggregateException` 第 2..N 个内部异常分支；`GetRootMessage` 剥壳判定改到根节点（包装层内的壳同样剥除）。
+- Ofd 颜色三元组解析容忍连续空格/制表符（与读取侧同口径，第三方 OFD 产出常见）。
+
+### 文档
+
+- `docs/使用手册.md` 与 `README.md` 与代码逐字对齐（默认值/边界行为/线程安全约定/API 速查表）。
+
+### 已知限制
+
+- TcpPipeline 重连/生命周期路径测试覆盖待补（backlog T-2）；打印 `OriginAtMargins` 修复待真实打印机目检确认（backlog T-1）。
