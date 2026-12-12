@@ -11,11 +11,13 @@
 - **待办**：在有真实打印机的环境打印同一模板，目检打印输出与 PDF/OFD 导出的版面一致性（重点：位置对齐、无内容被推入不可打印区）。注意 `OriginAtMargins=true` 在用户边距小于硬边距时可能裁切——若实测发现问题，回评 `DrawFit` 按 `e.Graphics.VisibleClipBounds` 收敛的备选方案。
 - **决策状态**：已裁决（修复方案已定并落地，目检为交付前确认动作）。
 
-### T-2 · TcpPipeline 重连/生命周期路径测试债 — P1 · 已裁决（随下批 TcpPipeline 迭代补，不得顺延）
+### T-2 · TcpPipeline 重连/生命周期路径测试债 — P1 · 已完成（2026-12-12）
+
+### T-2 · TcpPipeline 重连/生命周期路径测试债 — P1 · 已完成（2026-12-12）
 
 - **来源**：首轮审查 M-2（[审查报告-2026-12-11-规则挂载首批.md](archive/审查报告-2026-12-11-规则挂载首批.md)），二轮复核维持原判。
-- **条目**：重连/生命周期路径零测试覆盖——重复 `ConnectAsync`、`CloseAsync` 与 `ConnectAsync` 并发、Active 回调窗口内 `CloseAsync`（loop-null 分支）、Dispose 后 `CloseAsync` 无操作（该条已在二轮补 `KwTcpClient_DisposeIsIdempotent_CloseAsyncAfterDisposeIsNoOp`，余下未补）。2026-12-12：已连接实例 Dispose 关闭链路回归已补（`KwTcpClient_DisposeOnConnectedInstance_ClosesSocket_AndFiresInactive`），覆盖条目中"Dispose 行为"分支，其余重连/并发路径仍待补。
-- **决策状态**：已裁决（2026-12-11 记录为测试债，随下批 TcpPipeline 迭代一并补齐）。
+- **完成情况（2026-12-12，随 1.0.0 出包前补齐）**：余下三条全部补齐并经独立复审收口——重复 `ConnectAsync`（`KwTcpClient_SecondConnectWhileConnected_ThrowsInvalidOperation_KeepsOriginalConnection`，锚定 KwTcpClient.cs:101-102：抛 `InvalidOperationException` 且原连接不受影响）、`CloseAsync` 与 `ConnectAsync` 并发（`KwTcpClient_ConcurrentConnectAndClose_Serialized_NoDeadlock_ConvergesToConsistentState`，生命周期锁串行化，收敛 connected/closed 二选一且事件计数严格对应）、Active 回调窗口内 `CloseAsync`（`KwTcpClient_CloseAsyncDuringActiveCallback_LoopNullBranch_ClosesWithoutReentryOrDeadlock`，loop-null 分支回归守护）。此前已补的条目：Dispose 后 `CloseAsync` 无操作（二轮）、已连接实例 Dispose 关闭链路（2026-12-12 早批）。审查结论：可收口，1 条 Low 注释措辞已修、1 条 Low（失败路径 server 未显式释放，仅测试失败时发生）有理由不修。测试基线 473 → 476。
+- **决策状态**：已完成（2026-12-12）。
 
 ### T-3 · 发布落版：CHANGELOG 建档 + 版本号推进 — P1 · 已完成建档与落版（2026-12-12，用户裁决 1.0.0）；发布动作待执行
 

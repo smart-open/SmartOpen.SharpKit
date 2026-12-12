@@ -497,6 +497,208 @@ public class TcpPipelineTests
         listener.Stop();
     }
 
+    [Fact]
+    public async Task KwTcpClient_SecondConnectWhileConnected_ThrowsInvalidOperation_KeepsOriginalConnection()
+    {
+        // 回归锚定（KwTcpClient.cs:101-102）：已连接状态下再次 ConnectAsync 必须以 InvalidOperationException
+        // 拒绝（不重入重连、不重建 socket），且拒绝后原连接保持可用——生命周期锁在 finally 释放，
+        // 抛出不得破坏既有连接状态（ActiveCount 仍为 1，收发正常）
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        Task<TcpClient> acceptTask = listener.AcceptTcpClientAsync();
+
+        var collector = new CollectorHandler();
+        var pipeline = new ChannelPipeline()
+            .AddLast("lineEncoder", new LineEncoder())
+            .AddLast("stringEncoder", new Utf8StringEncoder())
+            .AddLast("collector", collector);
+        using var client = new KwTcpClient(pipeline);
+        try
+        {
+            await client.ConnectAsync("127.0.0.1", port);
+            using TcpClient server = await acceptTask;
+            Assert.True(client.IsConnected);
+
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => client.ConnectAsync("127.0.0.1", port));
+            Assert.Contains("已连接", ex.Message);
+
+            // 拒绝后原连接不受影响：未重复触发 Active、IsConnected 保持、仍可完整收发一轮
+            Assert.True(client.IsConnected, "重复连接被拒后原连接必须保持");
+            Assert.Equal(1, collector.ActiveCount);
+
+            await client.SendAsync("AFTER-DENY");
+            var received = new List<byte>();
+            var serverBuffer = new byte[64];
+            while (!received.Contains((byte)'\n'))
+            {
+                int n = await server.GetStream().ReadAsync(serverBuffer, 0, serverBuffer.Length);
+                Assert.True(n > 0, "服务端连接被意外关闭（重复连接破坏了原连接）");
+                for (var i = 0; i < n; i++) received.Add(serverBuffer[i]);
+            }
+            Assert.Equal("AFTER-DENY", Encoding.UTF8.GetString(received.ToArray()).TrimEnd('\r', '\n'));
+
+            // 正常收尾：服务端关闭 → Inactive 触发一次 → CloseAsync 幂等收敛
+            server.Close();
+            Assert.True(collector.WaitForInactiveAsync().Wait(5000), "等待断开通知超时");
+            Assert.False(client.IsConnected);
+            Assert.Equal(1, collector.InactiveCount);
+            await client.CloseAsync();
+        }
+        finally
+        {
+            listener.Stop();
+        }
+    }
+
+    [Fact]
+    public async Task KwTcpClient_ConcurrentConnectAndClose_Serialized_NoDeadlock_ConvergesToConsistentState()
+    {
+        // 回归锚定（KwTcpClient.cs:29/97/209）：ConnectAsync 与 CloseAsync 经 _lifecycleLock 串行化，
+        // 并发调用不得死锁、不得抛未预期异常，对象状态必须收敛到"closed 或 connected"二选一：
+        // - Close 先抢到锁（当时无连接，走无操作）→ Connect 成功建连 → 收敛为 connected（Active 1 / Inactive 0）
+        // - Connect 先抢到锁 → Close 收尾（含 Active 回调窗口内拿到锁的 loop-null 分支）→ 收敛为
+        //   closed（Active 1 / Inactive 1；Active 由 ConnectAsync 无条件触发且已在生命周期锁外
+        //   （KwTcpClient.cs:173-175），Inactive 由接收循环 finally 统一触发）
+        for (var round = 0; round < 10; round++)
+        {
+            var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            Task<TcpClient> acceptTask = listener.AcceptTcpClientAsync();
+
+            var collector = new CollectorHandler();
+            var pipeline = new ChannelPipeline().AddLast("collector", collector);
+            var client = new KwTcpClient(pipeline);
+            try
+            {
+                Task connectTask = client.ConnectAsync("127.0.0.1", port);
+                Task closeTask = client.CloseAsync();
+
+                // 不死锁：两操作均须限期完成（Wait 失败即超时，不抛 AggregateException 时序误判）
+                Assert.True(connectTask.Wait(15000), $"第 {round} 轮并发：ConnectAsync 未在限期完成（疑似死锁）");
+                Assert.True(closeTask.Wait(15000), $"第 {round} 轮并发：CloseAsync 未在限期完成（疑似死锁）");
+
+                // 状态收敛二选一，且事件计数与状态严格对应（无悬空）
+                Assert.Equal(1, collector.ActiveCount);
+                if (client.IsConnected)
+                {
+                    Assert.Equal(0, collector.InactiveCount);
+                }
+                else
+                {
+                    // CloseAsync 可能先于接收循环退出返回（loop-null 分支不等循环）：
+                    // Inactive 触发用事件驱动等待，不猜时序
+                    Assert.True(collector.WaitForInactiveAsync().Wait(10000),
+                        $"第 {round} 轮并发：收敛为 closed 但 ChannelInactive 未触发");
+                    Assert.Equal(1, collector.InactiveCount);
+                }
+
+                using TcpClient server = await acceptTask; // 两种收敛形态下连接均已建立
+            }
+            finally
+            {
+                client.Dispose(); // 幂等兜底
+                listener.Stop();
+            }
+        }
+    }
+
+    /// <summary>
+    /// 在 OnChannelActiveAsync 回调内发起 CloseAsync 的处理器：验证 Active 回调窗口（接收循环未启动）
+    /// 的关闭分支——回调内关闭不重入、不死锁、连接正确收敛（KwTcpClient.cs:173-176 设计注释 + 217-228 loop-null 分支）。
+    /// </summary>
+    private sealed class CloseInActiveHandler : ChannelHandlerAdapter
+    {
+        private KwTcpClient? _client;
+        private readonly TaskCompletionSource<bool> _closeDone =
+            new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource<bool> _inactiveDone =
+            new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public int ActiveCount;
+        public int InactiveCount;
+        public Task CloseInActiveCompleted => _closeDone.Task;
+        public Task InactiveFired => _inactiveDone.Task;
+
+        public void Bind(KwTcpClient client) { _client = client; }
+
+        public override async Task OnChannelActiveAsync(IHandlerContext ctx)
+        {
+            ActiveCount++;
+            // 文档允许的形态：回调内使用异步版 CloseAsync（禁止同步 Dispose/同步阻塞关闭）
+            await _client!.CloseAsync().ConfigureAwait(false);
+            _closeDone.TrySetResult(true);
+        }
+
+        public override Task OnChannelInactiveAsync(IHandlerContext ctx)
+        {
+            InactiveCount++;
+            _inactiveDone.TrySetResult(true);
+            return Task.CompletedTask;
+        }
+    }
+
+    [Fact]
+    public async Task KwTcpClient_CloseAsyncDuringActiveCallback_LoopNullBranch_ClosesWithoutReentryOrDeadlock()
+    {
+        // 回归锚定：ConnectAsync 把 FireChannelActiveAsync 移出生命周期锁（KwTcpClient.cs:173-176），
+        // 专为支持"Active 回调内调 CloseAsync"——此时接收循环尚未启动，CloseAsync 走 loop-null 分支
+        // （KwTcpClient.cs:217-228）：直接释放 socket 并翻转 _connected，新循环启动后首次 ReceiveAsync
+        // 以 ObjectDisposedException 退出，由 finally 统一触发 ChannelInactive。
+        // 验证点：回调内 CloseAsync 不重入死锁、Active/Inactive 各恰一次、无异常断开告警（主动关闭口径）、
+        // 服务端感知连接关闭（FIN/RST 两种关闭形态均接受，见 AGENT.md §8）
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        Task<TcpClient> acceptTask = listener.AcceptTcpClientAsync();
+
+        var handler = new CloseInActiveHandler();
+        var pipeline = new ChannelPipeline().AddLast("closer", handler);
+        var client = new KwTcpClient(pipeline);
+        handler.Bind(client);
+        var unhandled = new List<Exception>();
+        client.UnhandledException += (_, ex) => { lock (unhandled) unhandled.Add(ex); };
+        try
+        {
+            await client.ConnectAsync("127.0.0.1", port);
+            using TcpClient server = await acceptTask;
+
+            // 回调内的 CloseAsync 必须在回调内完成（若误持生命周期锁触发 Active 即死锁，此处超时失败）
+            Assert.True(handler.CloseInActiveCompleted.Wait(10000),
+                "Active 回调内的 CloseAsync 未完成（疑似重入死锁）");
+
+            // 循环启动后退出并统一翻转状态、触发 Inactive（事件驱动等待）
+            Assert.True(handler.InactiveFired.Wait(10000), "Active 窗口关闭后 ChannelInactive 未触发");
+            Assert.False(client.IsConnected);
+            Assert.Equal(1, handler.ActiveCount);   // 不重入：Active 仅一次
+            Assert.Equal(1, handler.InactiveCount); // 收敛：Inactive 仅一次
+            Assert.Empty(unhandled);                // 主动关闭（_closing=true），不得触发异常断开告警
+
+            // 服务端感知连接关闭：优雅 FIN（返回 0）或 RST（IOException）均可
+            var buf = new byte[16];
+            try
+            {
+                Task<int> serverRead = server.GetStream().ReadAsync(buf, 0, buf.Length);
+                Assert.True(serverRead.Wait(5000), "服务端未感知连接关闭（socket 未释放）");
+                Assert.Equal(0, serverRead.Result);
+            }
+            catch (Exception ex) when (ex is IOException
+                || (ex is AggregateException ag && ag.GetBaseException() is IOException))
+            {
+                // RST 形态：连接被强制重置，同样证明 socket 已释放
+            }
+
+            await client.CloseAsync(); // 收敛后再次关闭：幂等无操作
+        }
+        finally
+        {
+            client.Dispose();
+            listener.Stop();
+        }
+    }
+
     #endregion
 }
 }

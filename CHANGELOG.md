@@ -5,9 +5,7 @@
 
 ## [未发布]
 
-### 文档
-
-- 补全《规则驱动开发》§8.1/§8.2 裁剪声明缺口：新增 `docs/技术设计文档.md`（技术架构图、核心模块设计要点、KwTcpClient/QueuedEventBus 状态图、异常处理策略、数据流图）与 `docs/研发计划.md`（里程碑批次史、通用验收标准与验证基线）；`README.md` 交付文档说明与 `AGENT.md` 仓库结构表同步补链。
+（空）
 
 ## [1.0.0] - 2026-12-12
 
@@ -21,6 +19,11 @@
 ### 文档
 
 - `README.md`：项目目录结构补全 Base/Concurrency/Logging/Tracing/WinForms/Security/Excel 等此前缺失的目录条目。
+- 补全《规则驱动开发》§8.1/§8.2 裁剪声明缺口：新增 `docs/技术设计文档.md`（技术架构图、核心模块设计要点、KwTcpClient/QueuedEventBus 状态图、异常处理策略、数据流图）与 `docs/研发计划.md`（里程碑批次史、通用验收标准与验证基线）；`README.md` 交付文档说明与 `AGENT.md` 仓库结构表同步补链。
+
+### 测试
+
+- 补齐 `KwTcpClient` 重连/生命周期路径测试债（backlog T-2）：重复 `ConnectAsync` 拒绝且保持原连接、`CloseAsync` 与 `ConnectAsync` 并发串行化收敛（不死锁、状态二选一）、`Active` 回调窗口内 `CloseAsync` 无重入（loop-null 分支回归守护）。测试基线 473 → 476。
 
 ### 已知限制
 

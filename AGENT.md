@@ -43,7 +43,7 @@ Directory.Build.props         LangVersion 8 / ImplicitUsings disable / AutoGener
 **每次改动后的验证基线（两个都必须跑）：**
 
 ```bash
-dotnet test src/KaiWu.Toolkit.Tests/KaiWu.Toolkit.Tests.csproj        # 当前基线 473/473 全过，不得退化
+dotnet test src/KaiWu.Toolkit.Tests/KaiWu.Toolkit.Tests.csproj        # 当前基线 476/476 全过，不得退化
 dotnet build KaiWu.Toolkit.sln -c Release                             # 必须 0 警告 0 错误
 ```
 
