@@ -3,6 +3,12 @@
 本文件记录 KaiWu.Toolkit 的版本变更，格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 版本事实源：`src/KaiWu.Toolkit/KaiWu.Toolkit.csproj` 的 `<Version>`（发布由 Tag 触发 CI，Tag 与 csproj 版本动态校验一致后才打包发布）。
 
+## [未发布]
+
+### 文档
+
+- 补全《规则驱动开发》§8.1/§8.2 裁剪声明缺口：新增 `docs/技术设计文档.md`（技术架构图、核心模块设计要点、KwTcpClient/QueuedEventBus 状态图、异常处理策略、数据流图）与 `docs/研发计划.md`（里程碑批次史、通用验收标准与验证基线）；`README.md` 交付文档说明与 `AGENT.md` 仓库结构表同步补链。
+
 ## [1.0.0] - 2026-12-12
 
 ### 修复

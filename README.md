@@ -207,8 +207,8 @@ dotnet nuget push ./nupkgs/KaiWu.Toolkit.1.0.0.nupkg \
 按《规则驱动开发》§8.1 裁剪声明：
 
 - **维护知识**由 [`AGENT.md`](AGENT.md) 承载（硬约束、验证基线、编码规范、文档同步清单与坑记录）——本项目为纯类库，无部署运维面，故不单独维护部署/运维文档。
-- **研发计划**以 [`docs/backlog.md`](docs/backlog.md) 各条目的决策状态承载，不散落会话记录。
-- **技术设计文档与状态图**为后续补齐项（见 backlog 排期）。
+- **研发计划**见 [`docs/研发计划.md`](docs/研发计划.md)（里程碑批次史、验收标准与验证基线）；**产品规划 backlog** 以 [`docs/backlog.md`](docs/backlog.md) 各条目的决策状态承载，不散落会话记录。
+- **技术设计文档与状态图**见 [`docs/技术设计文档.md`](docs/技术设计文档.md)（技术架构、核心模块设计要点、KwTcpClient/QueuedEventBus 状态机、异常处理策略与数据流图）。
 
 ---
 
