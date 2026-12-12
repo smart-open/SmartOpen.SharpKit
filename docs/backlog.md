@@ -4,13 +4,12 @@
 > 优先级：P0（立即）> P1（近期）> P2（待定）；决策状态：待裁决 / 已裁决 / 已完成。
 > 本文件只记录 KaiWu.Toolkit 子项目自身的事项；家族级事项见根 `docs/总体设计.md` 及基座侧 backlog。
 
-### T-1 · 打印坐标系错配修复（Margins 置 0 方案）的真机目检 — P1 · 已裁决并修复落地（2026-12-12，待真机目检确认）
+### T-1 · 打印坐标系错配修复（Margins 置 0 方案）的真机目检 — P1 · 已完成（2026-12-12，真机目检通过）
 
 - **来源**：二轮复核 M3（[审查报告-2026-12-12-规则挂载首批二轮复核.md](archive/审查报告-2026-12-12-规则挂载首批二轮复核.md)）。
 - **背景**：审查证实 `PrintHelper` 原实现 `OriginAtMargins=false` 时 Graphics 原点（可打印区系）与 `MarginBounds`（页面系）叠加，打印内容整体偏移打印机硬边距 2~6mm，破坏毫米定位承诺（PDF/OFD 导出无此偏移）。已修：`PrintBitmaps`/`PrintTemplateWithDialog` 两处改 `OriginAtMargins=true`，依据 MSDN 明文行为，但无打印环境未实测。
-- **待办**：真机目检最终确认——打印同一模板（Samples 目检入口），核对打印件与 PDF 对照件版面一致（四角十字与标尺刻度直尺量取，允差 ±2mm）、无内容被推入不可打印区。（原「回评 DrawFit 按 VisibleClipBounds 收敛」备选方案已被 Margins 置 0 方案取代，探针实测证明无需回评。）
-- **决策状态**：已裁决并修复落地（待真机目检确认）。
-- **2026-12-12 实测进展**：原「`OriginAtMargins=true` 单独修复」经探针在真实 PrintPage 事件实测（Microsoft Print to PDF，HardMargin=0，A4 827x1169，1/100 inch）证实**无效**：true 模式下 Graphics 原点平移到 `(Margins.Left, Margins.Top)=(100,100)`，而 `e.MarginBounds` 恒为页面系 (100,100,627,969) 不随其调整——双重边距叠加使内容落在约 50.8mm 处，且 PrintDocument 默认 1 英寸边距把 A4 位图缩至约 0.758 倍。已按用户批准的 Margins 置 0 方案修复：`PrintBitmaps`/`PrintTemplateWithDialog` 固定 `Margins=(0,0,0,0)`（保持 `OriginAtMargins=true`），`PrintTemplateWithDialog` 在用户确认对话框后、`Print()` 前再强制归零一次（兜底对话框改写 DefaultPageSettings；WinForms PrintDialog 无 AllowMargins 属性，其 UI 本身不含边距项）——true 模式原点=纸张角、MarginBounds=整页 (0,0,827,1169)、DrawFit ≈1:1，模板毫米坐标与 PDF/OFD 逐点一致；硬边距内内容会被物理裁切（模板内容距纸边 ≥ 硬边距即可安全）。Samples 新增目检入口（`print` / `print <打印机名>` / `print-dialog`，PDF 对照件在 %TEMP%\kaiwu-print-inspection\）。最终真机目检待执行。
+- **决策状态**：已完成（2026-12-12，用户真机目检确认打印件与 PDF 对照件版面一致）。
+- **2026-12-12 实测进展**：原「`OriginAtMargins=true` 单独修复」经探针在真实 PrintPage 事件实测（Microsoft Print to PDF，HardMargin=0，A4 827x1169，1/100 inch）证实**无效**：true 模式下 Graphics 原点平移到 `(Margins.Left, Margins.Top)=(100,100)`，而 `e.MarginBounds` 恒为页面系 (100,100,627,969) 不随其调整——双重边距叠加使内容落在约 50.8mm 处，且 PrintDocument 默认 1 英寸边距把 A4 位图缩至约 0.758 倍。已按用户批准的 Margins 置 0 方案修复：`PrintBitmaps`/`PrintTemplateWithDialog` 固定 `Margins=(0,0,0,0)`（保持 `OriginAtMargins=true`），`PrintTemplateWithDialog` 在用户确认对话框后、`Print()` 前再强制归零一次（兜底对话框改写 DefaultPageSettings；WinForms PrintDialog 无 AllowMargins 属性，其 UI 本身不含边距项）——true 模式原点=纸张角、MarginBounds=整页 (0,0,827,1169)、DrawFit ≈1:1，模板毫米坐标与 PDF/OFD 逐点一致；硬边距内内容会被物理裁切（模板内容距纸边 ≥ 硬边距即可安全）。Samples 新增目检入口（`print` / `print <打印机名>` / `print-dialog`，PDF 对照件在 %TEMP%\kaiwu-print-inspection\）。真机目检已于 2026-12-12 经用户确认通过（打印件与 PDF 对照件版面一致）。
 
 ### T-2 · TcpPipeline 重连/生命周期路径测试债 — P1 · 已完成（2026-12-12）
 
