@@ -227,12 +227,15 @@ public sealed class KwTcpClient : IDisposable
                 return;
             }
 
+            // 主动关闭必须先释放 socket 打断在途 ReceiveAsync：接收循环仅由"socket 异常/对端关闭"驱动退出，
+            // 若先等循环退出再释放，连接存活时双方互等（CloseAsync 永久悬挂）。释放后循环以 ObjectDisposedException
+            // 走正常退出路径，由 finally 统一翻转 IsConnected 并触发 Inactive，随后 await 立即返回。
+            TryDisposeSocket();
             try { await loop.ConfigureAwait(false); } catch { /* 循环内部已兜底 */ }
             _receiveLoopTask = null;
             try { cts?.Dispose(); } catch { /* 关闭竞态忽略 */ }
             if (ReferenceEquals(_closeCts, cts))
                 _closeCts = null;
-            TryDisposeSocket();
         }
         finally
         {
@@ -243,9 +246,19 @@ public sealed class KwTcpClient : IDisposable
     /// <summary>同步关闭（幂等）。**禁止在 UI 线程调用**——会阻塞 UI 线程等待接收循环退出，请 await <see cref="CloseAsync"/>。</summary>
     public void Dispose()
     {
+        // 必须先执行关闭、后置位释放标志：CloseAsync 开头的 _disposed 守卫会把"已置位"当作已释放拦截。
+        // 旧顺序（先置位再关闭）曾导致首次 Dispose 被守卫空转——socket 不释放、接收循环不停、ChannelInactive 不触发
+        try
+        {
+            CloseAsync().GetAwaiter().GetResult();
+        }
+        catch
+        {
+            // 关闭流程已知退出路径均已内部兜底；无论此处是否有异常逃逸，都必须继续置位并释放信号量资源
+        }
+
         if (Interlocked.Exchange(ref _disposed, 1) == 1)
-            return; // 幂等：二次 Dispose 直接返回（信号量已释放，不可再进 CloseAsync）
-        CloseAsync().GetAwaiter().GetResult();
+            return; // 幂等：二次/并发 Dispose 直接返回（信号量已释放，不可再进 CloseAsync）
         _sendLock.Dispose();
         _lifecycleLock.Dispose();
     }

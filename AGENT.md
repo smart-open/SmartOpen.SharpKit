@@ -40,7 +40,7 @@ Directory.Build.props         LangVersion 8 / ImplicitUsings disable / AutoGener
 **每次改动后的验证基线（两个都必须跑）：**
 
 ```bash
-dotnet test src/KaiWu.Toolkit.Tests/KaiWu.Toolkit.Tests.csproj        # 当前基线 471/471 全过，不得退化
+dotnet test src/KaiWu.Toolkit.Tests/KaiWu.Toolkit.Tests.csproj        # 当前基线 473/473 全过，不得退化
 dotnet build KaiWu.Toolkit.sln -c Release                             # 必须 0 警告 0 错误
 ```
 
@@ -58,7 +58,7 @@ dotnet build KaiWu.Toolkit.sln -c Release                             # 必须 0
 | TFM / LangVersion / 编译符号变化 | `README.md` 快速开始 + `Directory.Build.props` + `docs/使用手册.md` 环境/兼容章节 | |
 | 新增模块（新命名空间目录） | `README.md` 模块表 + `docs/使用手册.md` 新章节 + `samples/Program.cs` 可选演示 | |
 | 修 bug（不改行为面） | 无需动文档 | 但若 bug 源于文档描述错误，一并修正文档 |
-| 版本号变化 | `src/KaiWu.Toolkit/KaiWu.Toolkit.csproj` 的 `<Version>` | CI 按 Tag 校验 csproj Version；当前 0.1.0；发布流程（OIDC Trusted Publishing）详见 README §发布流程；变更记录见 `CHANGELOG.md` |
+| 版本号变化 | `src/KaiWu.Toolkit/KaiWu.Toolkit.csproj` 的 `<Version>` | CI 按 Tag 校验 csproj Version；当前 1.0.0；发布流程（OIDC Trusted Publishing）详见 README §发布流程；变更记录见 `CHANGELOG.md` |
 
 **文档风格纪律**：手册/README 为中文；`IsZero` 这类数值工具的默认参数（如容差 1e-9/1e-6f）必须在文档中写明数值与适用理由；示例代码必须是 C# 8 合法语法（事件模型用 class 不用 record）。
 
@@ -116,6 +116,8 @@ BCL 补齐包（csproj 已固定 8.0.x，勿随意升）：System.Text.Json、Sy
 - git push 前先 `git ls-remote` 轻量实测代理/直连哪条可用（两条路径历史上都失效过，照抄上次结论会失败）。
 - GDI+ 对畸形/截断图片字节（Image.FromStream）抛 **OutOfMemoryException**（InvalidParameter 的经典映射），不是 ArgumentException 系——写 catch/注释异常谱系时勿凭直觉（2026-12-12 审查修正过一处）。
 - net48 无 `Environment.TickCount64`；需要长间隔计时（等待超时等）一律 `Stopwatch`（TickCount 为 int，进程运行约 24.9 天回绕后差值变负，超时判定失真）。
+- **幂等标志与收尾函数的顺序陷阱**：若"先置位标志 → 再调收尾函数"而收尾函数开头有同一标志的守卫，首次调用即被守卫拦截空转（KwTcpClient.Dispose 曾中招，2026-12-12 修复）——正确顺序是收尾先执行、标志最后置位（用 Interlocked.Exchange 兼顾并发幂等）。
+- **关闭持有挂起重叠 IO 的 socket**：Dispose 会中止在途 ReceiveAsync，Windows 可能以 **RST 而非优雅 FIN** 收尾，对端读侧表现为 IOException（连接被强制关闭）而非返回 0，且偶发形态不稳定——关闭链路的测试断言与异常谱系须同时兼容两种关闭形态（2026-12-12 TcpPipeline 回归测试验证过）。
 
 ## 9. 回写规则（每批次收尾必做）
 

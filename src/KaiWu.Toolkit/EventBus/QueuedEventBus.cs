@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Concurrent;
+using System.Threading.Channels;
 using KaiWu.Toolkit.Tracing;
 
 /// <summary>
@@ -155,10 +156,16 @@ public sealed class QueuedEventBus : IDisposable, IAsyncDisposable
                 item = await _queue.DequeueAsync(_cts.Token).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is OperationCanceledException
-                                       || ex is ObjectDisposedException
-                                       || ex is InvalidOperationException)
+                                       || ex is ChannelClosedException)
             {
-                break; // 总线关闭/取消 → 消费循环退出
+                break; // 取消/通道关闭信号 → 消费循环正常退出（内置队列实现均把自身关闭信号转译为 null 返回，此处为防御性兜底）
+            }
+            catch (Exception ex)
+            {
+                // 其余异常 = 队列实现缺陷：消费循环即将死亡，必须经 OnError 留痕后再退出，不得静默消失
+                // （出队阶段无关联事件类型，以总线自身类型作占位标明"总线内部故障"）
+                ReportError(typeof(QueuedEventBus), ex);
+                break;
             }
 
             if (item == null || item is ShutdownSignal)

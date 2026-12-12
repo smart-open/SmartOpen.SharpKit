@@ -3,6 +3,23 @@
 本文件记录 KaiWu.Toolkit 的版本变更，格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 版本事实源：`src/KaiWu.Toolkit/KaiWu.Toolkit.csproj` 的 `<Version>`（发布由 Tag 触发 CI，Tag 与 csproj 版本动态校验一致后才打包发布）。
 
+## [1.0.0] - 2026-12-12
+
+### 修复
+
+- **`KwTcpClient`**：`CloseAsync`/`Dispose` 在连接存活时不再永久悬挂——主动关闭现在先释放 socket 打断在途接收等待、再等待接收循环退出（原实现"先等循环退出再释放 socket"，连接存活时双方互等，连接永远关不掉）。同时，已连接实例的首次 `Dispose` 现在会真正关闭连接——释放 socket、停止接收循环、触发 `ChannelInactive` 并翻转 `IsConnected`（此前首次 `Dispose` 被内部关闭守卫拦截而不执行任何关闭动作）。幂等语义不变：重复 `Dispose` 为无操作，`Dispose` 后调 `CloseAsync` 仍安全。
+- **`ChannelPipeline`**：`SendOutboundAsync` 的出站处理器链改为在管线内部锁外执行（锁内仅取处理器快照），消除持锁同步执行用户处理器引发的潜在阻塞与死锁风险。
+- **`QueuedEventBus`**：后台分发线程因队列实现缺陷异常退出时，现在会先经 `OnError` 上报异常再退出，不再静默消失；正常关闭信号的判定同步收窄为取消/通道关闭（内置队列实现的关闭信号仍以返回 null 表达）。
+- **`IniHelper`**：内部解析方法代码格式修正（无行为变化）。
+
+### 文档
+
+- `README.md`：项目目录结构补全 Base/Concurrency/Logging/Tracing/WinForms/Security/Excel 等此前缺失的目录条目。
+
+### 已知限制
+
+- 打印 `OriginAtMargins` 修复待真实打印机目检确认（backlog T-1）——经用户批准不阻塞 1.0.0 出包（2026-12-12）。
+
 ## [0.1.0] - 2026-12-12
 
 首个发布版本（0.0.1 为内部快照版，未发布至 NuGet）。

@@ -129,10 +129,13 @@ public sealed class ChannelPipeline
     public Task SendOutboundAsync(object message)
     {
         if (message is null) throw new ArgumentNullException(nameof(message));
+        int lastIndex;
         lock (_sync)
         {
-            return SendOutboundFromAsync(_entries.Count - 1, message);
+            // 锁内只取瞬时快照（尾部下标），出站链在锁外执行——禁止持锁等待用户处理器
+            lastIndex = _entries.Count - 1;
         }
+        return SendOutboundFromAsync(lastIndex, message);
     }
 
     /// <summary>触发兜底异常事件（<see cref="KwTcpClient"/> 接收循环非正常退出时调用；管线内部传播链走完后无人处理也会触发）。</summary>

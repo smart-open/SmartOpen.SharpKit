@@ -14,15 +14,15 @@
 ### T-2 · TcpPipeline 重连/生命周期路径测试债 — P1 · 已裁决（随下批 TcpPipeline 迭代补，不得顺延）
 
 - **来源**：首轮审查 M-2（[审查报告-2026-12-11-规则挂载首批.md](审查报告-2026-12-11-规则挂载首批.md)），二轮复核维持原判。
-- **条目**：重连/生命周期路径零测试覆盖——重复 `ConnectAsync`、`CloseAsync` 与 `ConnectAsync` 并发、Active 回调窗口内 `CloseAsync`（loop-null 分支）、Dispose 后 `CloseAsync` 无操作（该条已在二轮补 `KwTcpClient_DisposeIsIdempotent_CloseAsyncAfterDisposeIsNoOp`，余下未补）。
+- **条目**：重连/生命周期路径零测试覆盖——重复 `ConnectAsync`、`CloseAsync` 与 `ConnectAsync` 并发、Active 回调窗口内 `CloseAsync`（loop-null 分支）、Dispose 后 `CloseAsync` 无操作（该条已在二轮补 `KwTcpClient_DisposeIsIdempotent_CloseAsyncAfterDisposeIsNoOp`，余下未补）。2026-12-12：已连接实例 Dispose 关闭链路回归已补（`KwTcpClient_DisposeOnConnectedInstance_ClosesSocket_AndFiresInactive`），覆盖条目中"Dispose 行为"分支，其余重连/并发路径仍待补。
 - **决策状态**：已裁决（2026-12-11 记录为测试债，随下批 TcpPipeline 迭代一并补齐）。
 
-### T-3 · 发布落版：CHANGELOG 建档 + 版本号推进 — P1 · 已完成建档与落版（2026-12-12，用户裁决 0.1.0）；发布动作待执行
+### T-3 · 发布落版：CHANGELOG 建档 + 版本号推进 — P1 · 已完成建档与落版（2026-12-12，用户裁决 1.0.0）；发布动作待执行
 
 - **来源**：首轮审查 §2 规则落地结论（§10 版本纪律：仓库无 CHANGELOG、Toolkit 仍 0.0.1）+ 二轮复核遗留待办。
-- **已完成（2026-12-12，用户裁决版本号 0.1.0）**：
-  1. `CHANGELOG.md` 建档（Keep a Changelog 格式），0.1.0 段落账 7 新模块 / 命名统一 / 两轮审查修复与行为变化 / 已知限制；
-  2. `<Version>` 0.0.1 → **0.1.0**（csproj 单一事实源），AGENT.md §3 版本行、README 发布流程示例、本地陈旧 0.0.1 nupkg 已同步清理；
+- **已完成（2026-12-12，用户裁决版本号 1.0.0，初裁 0.1.0 后经用户批准改判正式版）**：
+  1. `CHANGELOG.md` 建档（Keep a Changelog 格式），1.0.0 段落账 7 新模块 / 命名统一 / 两轮审查修复与行为变化 / 已知限制；
+  2. `<Version>` 0.0.1 → **1.0.0**（csproj 单一事实源），AGENT.md §3 版本行、README 发布流程示例、本地陈旧 0.0.1 nupkg 已同步清理；
   3. CI 发布链路此前已就位（Tag↔Version 动态校验 + 0 警告门禁 + concurrency）。
-- **待执行（发布动作，须用户批准提交/推送后进行）**：提交本批改动 → `git tag v0.1.0 && git push origin v0.1.0` 触发 CI 发布至 NuGet.org；**发布前须先关闭 T-1 目检**。
-- **决策状态**：已裁决（2026-12-12，用户指令：CHANGELOG 建档 + 版本推进 0.1.0）。
+- **待执行（发布动作，已获用户批准出包，2026-12-12）**：提交本批改动 → `git tag v1.0.0 && git push origin v1.0.0` 触发 CI 发布至 NuGet.org；T-1 打印目检未完成不阻塞本版出包（作为已知限制随 1.0.0 发布）。
+- **决策状态**：已裁决（2026-12-12，用户指令：CHANGELOG 建档 + 版本推进 1.0.0；发布动作已获用户批准）。

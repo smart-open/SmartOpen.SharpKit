@@ -244,6 +244,35 @@ public class QueuedEventBusTests
         bus.Dispose();
     }
 
+    /// <summary>缺陷队列：DequeueAsync 恒抛 InvalidOperationException（模拟实现缺陷，而非任何已知的关闭信号）。</summary>
+    private sealed class FaultingQueue : IEventQueue
+    {
+        public bool TryEnqueue(object item) => true;
+        public ValueTask<object?> DequeueAsync(CancellationToken cancellationToken = default)
+            => throw new InvalidOperationException("模拟队列实现缺陷。");
+        public void Dispose() { }
+    }
+
+    [Fact]
+    public async Task QueuedEventBus_FaultingQueue_ReportsOnError_BeforeLoopExit()
+    {
+        // 回归锚定（历史缺陷：消费循环把 InvalidOperationException 等实现缺陷异常当关闭信号——
+        // 后台分发线程静默死亡且不上报 OnError，事件全部滞留无人分发）：
+        // 实现缺陷异常必须先经 OnError 留痕，再退出消费循环
+        var faultObserved = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var bus = new QueuedEventBus(new FaultingQueue());
+        bus.OnError += e =>
+        {
+            if (e.Exception.Message.Contains("模拟队列实现缺陷"))
+                faultObserved.TrySetResult(true);
+        };
+
+        Assert.True(faultObserved.Task.Wait(5000), "队列实现缺陷异常未在 5s 内上报 OnError");
+
+        // 消费循环退出后总线仍须安全可关闭（Dispose 不悬挂、不抛）
+        await bus.DisposeAsync();
+    }
+
     #endregion
 }
 }

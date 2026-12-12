@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -335,6 +336,57 @@ public class TcpPipelineTests
         client.Dispose();
         await client.CloseAsync();
         Assert.False(client.IsConnected);
+    }
+
+    [Fact]
+    public async Task KwTcpClient_DisposeOnConnectedInstance_ClosesSocket_AndFiresInactive()
+    {
+        // 回归锚定（历史缺陷：Dispose 先置位释放标志再关闭，关闭动作被 CloseAsync 开头的守卫拦截——
+        // 首次 Dispose 空转：socket 不释放、接收循环不停、ChannelInactive 不触发、IsConnected 恒真）：
+        // 已连接实例 Dispose 后必须真正关闭连接并走完断开通知链路
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        Task<TcpClient> acceptTask = listener.AcceptTcpClientAsync();
+
+        var collector = new CollectorHandler();
+        var pipeline = new ChannelPipeline().AddLast("collector", collector);
+        var client = new KwTcpClient(pipeline);
+        try
+        {
+            await client.ConnectAsync("127.0.0.1", port);
+            using TcpClient server = await acceptTask;
+
+            client.Dispose(); // 同步关闭（测试线程非 UI 线程，允许）
+
+            // IsConnected 翻转 + ChannelInactive 触发
+            Assert.False(client.IsConnected, "Dispose 后 IsConnected 仍为 true");
+            Assert.True(collector.WaitForInactiveAsync().Wait(5000), "Dispose 后 ChannelInactive 未触发");
+
+            // socket 真正释放：服务端读立即完成——优雅 FIN（返回 0）或 RST 重置（IOException）均可，
+            // 挂起的 ReceiveAsync 被 Dispose 中止时 Windows 可能以 RST 收尾（closesocket 重叠 IO 语义），
+            // 两者都证明对端连接已关闭，区别仅在关闭形态
+            var buf = new byte[16];
+            try
+            {
+                Task<int> serverRead = server.GetStream().ReadAsync(buf, 0, buf.Length);
+                Assert.True(serverRead.Wait(5000), "Dispose 后服务端未感知连接关闭（socket 未释放）");
+                Assert.Equal(0, serverRead.Result);
+            }
+            catch (Exception ex) when (ex is IOException
+                || (ex is AggregateException ag && ag.GetBaseException() is IOException))
+            {
+                // RST 形态：连接被强制重置，同样证明 socket 已释放
+            }
+
+            // Dispose 后 CloseAsync 仍为幂等无操作（不抛 ObjectDisposedException）
+            await client.CloseAsync();
+        }
+        finally
+        {
+            client.Dispose(); // 幂等兜底：无论断言成败均保证资源释放
+            listener.Stop();
+        }
     }
 
     /// <summary>

@@ -130,7 +130,11 @@ public static bool ValidateEmail(string str) => ...;
 KaiWu.Toolkit/
 │
 ├── src/
-│   ├── KaiWu.Toolkit/              # 核心库
+│   ├── KaiWu.Toolkit/              # 核心库（模块即目录，命名空间与目录一一对应）
+│   │   ├── Base/                        # 基础模型（ModelBase/ObservableObject/分页模型）
+│   │   ├── Concurrency/                 # 并发组件（AsyncWorkerQueue/SemaphoreHelper）
+│   │   ├── Logging/                     # 日志（FileLogger）
+│   │   ├── Tracing/                     # 链路追踪（TraceContext）
 │   │   ├── EventBus/                    # 事件总线
 │   │   │   ├── EventBus.cs
 │   │   │   └── ...
@@ -138,12 +142,15 @@ KaiWu.Toolkit/
 │   │   ├── Helpers/                     # 帮助类
 │   │   ├── Network/                     # 网络相关
 │   │   ├── PLC/                         # 工业控制相关
-│   │   ├── IO/                          # 文件处理
+│   │   ├── IO/                          # 文件处理（INI/CSV/ConfigManager）
 │   │   ├── Json/                        # JSON 处理
 │   │   ├── IdGeneration/                # 分布式 ID 生成器
+│   │   ├── Security/                    # 加解密（AES/SM2/SM3/SM4/MultiEncrypt）
+│   │   ├── Excel/                       # Excel 读写
 │   │   ├── Exceptions/                  # 分类异常体系
 │   │   ├── TcpPipeline/                 # 管线化 TCP 设备客户端
 │   │   ├── Printing/                    # 打印模板引擎
+│   │   ├── WinForms/                    # WinForms 辅助（ControlExtensions 跨线程编组）
 │   │   ├── Pdf/                         # PDF 读写
 │   │   ├── Ofd/                         # OFD 版式文档读写
 │   │   └── KaiWu.Toolkit.csproj
@@ -167,7 +174,7 @@ KaiWu.Toolkit/
 
 包 ID `KaiWu.Toolkit` 发布至 [NuGet.org](https://www.nuget.org/packages/KaiWu.Toolkit)。采用 **Trusted Publishing（OIDC）**，仓库中不需要保存长期 API Key。
 
-1. 按语义化版本更新 `src/KaiWu.Toolkit/KaiWu.Toolkit.csproj` 中的 `<Version>`，并在 `CHANGELOG.md` 落账（首个发布版为 `0.1.0`，正式版从 `1.0.0` 开始）。
+1. 按语义化版本更新 `src/KaiWu.Toolkit/KaiWu.Toolkit.csproj` 中的 `<Version>`，并在 `CHANGELOG.md` 落账（首个发布版为 `1.0.0`）。
 2. 本地验证：
    ```bash
    dotnet test KaiWu.Toolkit.sln -c Release
@@ -175,8 +182,8 @@ KaiWu.Toolkit/
    ```
 3. 打 Tag 并推送，触发 `.github/workflows/publish.yml`：
    ```bash
-   git tag v0.1.0
-   git push origin v0.1.0
+   git tag v1.0.0
+   git push origin v1.0.0
    ```
    工作流会先校验 Tag 与 csproj 版本一致，再跑测试、打包，通过 `NuGet/login@v1` 用 OIDC 换取临时 Key 推送（带 `--skip-duplicate`）。
 
@@ -188,10 +195,20 @@ KaiWu.Toolkit/
 如需手动推送，可用具备 `Push` scope、Glob 为 `KaiWu.Toolkit.*` 的 API Key：
 
 ```bash
-dotnet nuget push ./nupkgs/KaiWu.Toolkit.0.1.0.nupkg \
+dotnet nuget push ./nupkgs/KaiWu.Toolkit.1.0.0.nupkg \
   --api-key <你的API密钥> \
   --source https://api.nuget.org/v3/index.json
 ```
+
+---
+
+## 📚 交付文档说明
+
+按《规则驱动开发》§8.1 裁剪声明：
+
+- **维护知识**由 [`AGENT.md`](AGENT.md) 承载（硬约束、验证基线、编码规范、文档同步清单与坑记录）——本项目为纯类库，无部署运维面，故不单独维护部署/运维文档。
+- **研发计划**以 [`docs/backlog.md`](docs/backlog.md) 各条目的决策状态承载，不散落会话记录。
+- **技术设计文档与状态图**为后续补齐项（见 backlog 排期）。
 
 ---
 

@@ -208,23 +208,23 @@ public static class IniHelper
 
     /// <summary>宽容布尔解析：兼容 INI 生态常见的 1/0 写法（GetPrivateProfileInt 风格，忽略大小写）。</summary>
     private static bool ParseBool(string raw, bool defaultValue)
-{
-    switch (raw.Trim().ToLowerInvariant())
     {
-        case "true":
-        case "1":
-        case "yes":
-        case "on":
-            return true;
-        case "false":
-        case "0":
-        case "no":
-        case "off":
-            return false;
-        default:
-            return defaultValue;
+        switch (raw.Trim().ToLowerInvariant())
+        {
+            case "true":
+            case "1":
+            case "yes":
+            case "on":
+                return true;
+            case "false":
+            case "0":
+            case "no":
+            case "off":
+                return false;
+            default:
+                return defaultValue;
+        }
     }
-}
 
     /// <summary>拼接配方节名；设备/配方为空白时使用默认值。</summary>
     private static string GetRecipeSection(string device, string recipe)
