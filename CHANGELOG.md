@@ -15,6 +15,7 @@
 - **`ChannelPipeline`**：`SendOutboundAsync` 的出站处理器链改为在管线内部锁外执行（锁内仅取处理器快照），消除持锁同步执行用户处理器引发的潜在阻塞与死锁风险。
 - **`QueuedEventBus`**：后台分发线程因队列实现缺陷异常退出时，现在会先经 `OnError` 上报异常再退出，不再静默消失；正常关闭信号的判定同步收窄为取消/通道关闭（内置队列实现的关闭信号仍以返回 null 表达）。
 - **`IniHelper`**：内部解析方法代码格式修正（无行为变化）。
+- **`IniHelper` 编码缺陷修复（CI 发布门禁暴露）**：原实现全部经 Win32 `WritePrivateProfileStringW`/`GetPrivateProfileStringW` 系 API 读写文件，而 W 版 API 仅对已带 UTF-16 BOM 的文件按 Unicode 处理——新建文件一律按系统 ANSI 代码页写出，非中文 Windows（CI en-US = Windows-1252）下写中文被整体替换为 `?`，内容在写入阶段即永久丢失（本地 GBK 环境测试全过，CI 才暴露）。现改为托管 INI 读写（解析口径与 Win32 PrivateProfile 实测对齐：节名/键名忽略大小写、去首尾空白/成对引号，值中的「;」按普通字符保留——Win32 不剥离行内注释）：写出一律 UTF-8 带 BOM，任意系统代码页下中文不丢失；读取按「BOM（UTF-8/UTF-16 LE）→ UTF-8 严格模式 → 系统 ANSI 代码页（`Encoding.Default`）」回退链解码，旧版本以 ANSI 写出的存量 INI 仍可读。公开 API 签名不变，仍保持「仅 Windows」平台契约。
 - **`PrintHelper` 打印坐标系错配修复**：`OriginAtMargins=true` 单独启用并不能对齐坐标系——探针实测（Microsoft Print to PDF，真实 PrintPage 事件）证实 Graphics 原点平移到 `(Margins.Left, Margins.Top)`，而 `e.MarginBounds` 恒为页面系坐标不随其调整，两者叠加造成双重边距偏移（A4 内容落在约 50.8mm 处），且 PrintDocument 默认 1 英寸边距把整页位图缩至约 0.758 倍。现固定 `Margins=(0,0,0,0)`（保持 `OriginAtMargins=true`，原点=纸张左上角、MarginBounds=整页），`PrintTemplateWithDialog` 在用户确认对话框后、打印前再强制边距归零（兜底对话框改写 DefaultPageSettings）：模板毫米坐标相对纸张左上角 1:1 映射，打印与 PDF/OFD 导出版面一致；打印机硬边距（典型 2~6mm）内的内容会被物理裁切。公开 API 无签名变化。
 
 ### 文档

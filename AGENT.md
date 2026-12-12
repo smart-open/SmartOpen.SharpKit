@@ -24,6 +24,7 @@
 - **目标框架：net48 单 TFM + C# 8.0（LangVersion 8 锁定在 `Directory.Build.props`）。** 任何改动不得引入 C# 9+ 语法（record/init/目标类型 new/模式增强/文件范围命名空间/顶层语句/集合表达式/raw string 等），也不得使用 net48 缺失的 API（见 §5 替换对照表）。
 - **不要**主动把项目升到 .NET 6/8/9——net48 是用户为工业现场 Framework 环境的明确选择。
 - 设计哲学：核心零依赖（第三方仅四个：Excel=NPoi 2.7.2、国密=BouncyCastle.Cryptography 2.5.1、PDF 写入=PDFsharp 1.50.5147（MIT）、PDF 读取=iTextSharp 5.5.13.4（LGPL）；其余模块一律零依赖）；大量扩展方法；Try 语义方法不抛异常。
+- **文档路径纪律（2026-12-12 用户决策）**：工作区与各仓文档一律**相对路径表述**——引用本仓文件用相对路径，引用工作区根/跨仓文件用 `../` 或 `<工作区根>/` 占位，不得硬编码盘符绝对路径。
 
 ## 2. 仓库结构与命令
 
@@ -43,7 +44,7 @@ Directory.Build.props         LangVersion 8 / ImplicitUsings disable / AutoGener
 **每次改动后的验证基线（两个都必须跑）：**
 
 ```bash
-dotnet test src/KaiWu.Toolkit.Tests/KaiWu.Toolkit.Tests.csproj        # 当前基线 476/476 全过，不得退化
+dotnet test src/KaiWu.Toolkit.Tests/KaiWu.Toolkit.Tests.csproj        # 当前基线 479/479 全过，不得退化
 dotnet build KaiWu.Toolkit.sln -c Release                             # 必须 0 警告 0 错误
 ```
 
@@ -122,6 +123,7 @@ BCL 补齐包（csproj 已固定 8.0.x，勿随意升）：System.Text.Json、Sy
 - **幂等标志与收尾函数的顺序陷阱**：若"先置位标志 → 再调收尾函数"而收尾函数开头有同一标志的守卫，首次调用即被守卫拦截空转（KwTcpClient.Dispose 曾中招，2026-12-12 修复）——正确顺序是收尾先执行、标志最后置位（用 Interlocked.Exchange 兼顾并发幂等）。
 - **关闭持有挂起重叠 IO 的 socket**：Dispose 会中止在途 ReceiveAsync，Windows 可能以 **RST 而非优雅 FIN** 收尾，对端读侧表现为 IOException（连接被强制关闭）而非返回 0，且偶发形态不稳定——关闭链路的测试断言与异常谱系须同时兼容两种关闭形态（2026-12-12 TcpPipeline 回归测试验证过）。
 - **PrintDocument 打印坐标系双重偏移**（2026-12-12 探针在真实 PrintPage 事件实测，Microsoft Print to PDF）：`e.MarginBounds` **恒为页面系坐标，不随 `OriginAtMargins` 调整**；而 `OriginAtMargins=true` 时 Graphics 原点平移到 `(Margins.Left, Margins.Top)`——DrawFit 以 MarginBounds 定位时两者叠加双重偏移（A4 内容落在约 50.8mm 处），且 PrintDocument 默认 Margins=1 英寸还会把整页位图缩至约 0.758 倍。毫米级打印必须 `Margins` 归零并用 MarginBounds 的整页语义（原点=纸张左上角），与 PDF/OFD 版面一致；硬边距内的内容会被物理裁切。勿"顺手"删掉 PrintHelper 中的边距归零代码。
+- **文件读写必须显式指定编码**：`IniHelper` 曾全走 Win32 PrivateProfile W 系 API——W 版仅对已带 UTF-16 BOM 的文件按 Unicode 处理，新建文件按系统 ANSI 代码页写出，中文在非中文 Windows 上写入阶段即被替换为 `?`（本地 GBK 全过、CI en-US=1252 才暴露，2026-12-12 修复为托管读写：写出 UTF-8+BOM，读取 BOM 检测→UTF-8 严格→`Encoding.Default` 回退）。教训：任何 `File.ReadAllText/WriteAllText/StreamWriter` 等文件 IO 一律显式传编码，勿依赖系统默认代码页；测试在非中文区域设置的 CI（en-US）才暴露此类缺陷，勿以本地全过为安全信号。
 
 ## 9. 回写规则（每批次收尾必做）
 

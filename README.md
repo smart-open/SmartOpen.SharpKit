@@ -30,7 +30,7 @@
 | `KaiWu.Toolkit.Network` | 网络与通信辅助 | `IpHelper` (严格IPv4校验), `PingHelper`, `NetHelper` (端口校验) |
 | `KaiWu.Toolkit.PLC` | 工业通信底层处理 | `PlcConverter` (Read/TryRead/Write 全类型, 大端/小端), `PlcAddressParser` (VD20/M10.0/DB1.DBX2.3 地址解析), `PlcStatusParser` (位状态解析/变频器状态字) |
 | `KaiWu.Toolkit.Security` | 加密、哈希与编码（含国密） | `Md5Helper`, `ShaHelper`, `Base64Helper`, `AesHelper`, `Sm3Helper`, `Sm4Helper`, `Sm2Helper`, `MultiEncryptHelper` (多层加密: SM4→AES→HMAC 校验, PBKDF2 口令派生) |
-| `KaiWu.Toolkit.IO` | 文件读写与解析 | `IniHelper` (基于 Win32 API, 支持设备.配方管理), `CsvHelper`, `ConfigManager<T>` (JSON/XML 配置单例, 文件监听 + 更新事件) |
+| `KaiWu.Toolkit.IO` | 文件读写与解析 | `IniHelper` (托管解析, UTF-8+BOM, 仅 Windows, 支持设备.配方管理), `CsvHelper`, `ConfigManager<T>` (JSON/XML 配置单例, 文件监听 + 更新事件) |
 | `KaiWu.Toolkit.Json` | JSON 处理（System.Text.Json） | `JsonHelper` (对象/集合/字典/元组/基础类型 ↔ JSON, Try 语义不抛异常), `ValueTupleJsonConverterFactory` (元组按数组形态), `PolymorphicJsonConverterFactory` + `JsonSubTypeAttribute` (多态: 按判别值转子类, 反射成员读写防栈溢出), `SimpleJsonConverter<T>` (自定义转换器便捷基类, [JsonConverter] 注解双向), `JsonExtensions` (ToJson/FromJson 链式扩展) |
 | `KaiWu.Toolkit.Logging` | 异步文件日志 | `FileLogger` (Channel 后台写入零阻塞, 按天分文件, 自动 traceId, 保留天数清理) |
 | `KaiWu.Toolkit.Concurrency` | 并发控制 | `AsyncWorkerQueue<T>` (生产者-消费者, 三种队列可选), `SemaphoreHelper` (超时保护防锁死) |
