@@ -6,14 +6,14 @@
 
 ### T-1 · 打印 OriginAtMargins 修复的真实打印机目检 — P1 · 已裁决（2026-12-12，待打印机环境执行）
 
-- **来源**：二轮复核 M3（[审查报告-2026-12-12-规则挂载首批二轮复核.md](审查报告-2026-12-12-规则挂载首批二轮复核.md)）。
+- **来源**：二轮复核 M3（[审查报告-2026-12-12-规则挂载首批二轮复核.md](archive/审查报告-2026-12-12-规则挂载首批二轮复核.md)）。
 - **背景**：审查证实 `PrintHelper` 原实现 `OriginAtMargins=false` 时 Graphics 原点（可打印区系）与 `MarginBounds`（页面系）叠加，打印内容整体偏移打印机硬边距 2~6mm，破坏毫米定位承诺（PDF/OFD 导出无此偏移）。已修：`PrintBitmaps`/`PrintTemplateWithDialog` 两处改 `OriginAtMargins=true`，依据 MSDN 明文行为，但无打印环境未实测。
 - **待办**：在有真实打印机的环境打印同一模板，目检打印输出与 PDF/OFD 导出的版面一致性（重点：位置对齐、无内容被推入不可打印区）。注意 `OriginAtMargins=true` 在用户边距小于硬边距时可能裁切——若实测发现问题，回评 `DrawFit` 按 `e.Graphics.VisibleClipBounds` 收敛的备选方案。
 - **决策状态**：已裁决（修复方案已定并落地，目检为交付前确认动作）。
 
 ### T-2 · TcpPipeline 重连/生命周期路径测试债 — P1 · 已裁决（随下批 TcpPipeline 迭代补，不得顺延）
 
-- **来源**：首轮审查 M-2（[审查报告-2026-12-11-规则挂载首批.md](审查报告-2026-12-11-规则挂载首批.md)），二轮复核维持原判。
+- **来源**：首轮审查 M-2（[审查报告-2026-12-11-规则挂载首批.md](archive/审查报告-2026-12-11-规则挂载首批.md)），二轮复核维持原判。
 - **条目**：重连/生命周期路径零测试覆盖——重复 `ConnectAsync`、`CloseAsync` 与 `ConnectAsync` 并发、Active 回调窗口内 `CloseAsync`（loop-null 分支）、Dispose 后 `CloseAsync` 无操作（该条已在二轮补 `KwTcpClient_DisposeIsIdempotent_CloseAsyncAfterDisposeIsNoOp`，余下未补）。2026-12-12：已连接实例 Dispose 关闭链路回归已补（`KwTcpClient_DisposeOnConnectedInstance_ClosesSocket_AndFiresInactive`），覆盖条目中"Dispose 行为"分支，其余重连/并发路径仍待补。
 - **决策状态**：已裁决（2026-12-11 记录为测试债，随下批 TcpPipeline 迭代一并补齐）。
 

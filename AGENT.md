@@ -33,6 +33,7 @@ src/KaiWu.Toolkit.Tests/      xUnit 单元测试（net48）
 samples/KaiWu.Toolkit.Samples 上手演示（Console，纯演示不含断言；逻辑验证一律放 Tests）
 docs/使用手册.md               面向用户的完整中文手册（章节带图标，中文文件名）
 docs/backlog.md               产品规划 backlog（§8.1；审查遗留/待裁决事项跟踪，勿散落会话记录）
+docs/archive/                 过程文档归档位（审查报告等，§9；索引见 archive/README.md）
 .github/workflows/publish.yml CI（windows-latest，Tag 触发发版 + csproj Version 动态校验）
 Directory.Build.props         LangVersion 8 / ImplicitUsings disable / AutoGenerateBindingRedirects
 ```
